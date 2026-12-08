@@ -72,10 +72,10 @@ export function Navbar() {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 lg:px-12 transition-all duration-500 ease-out ${
+        className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 md:px-6 lg:px-12 transition-all duration-500 ease-out ${
           scrolled 
-            ? 'py-4 bg-[#07080B]/90 backdrop-blur-md border-b border-[rgba(242,239,233,0.08)]' 
-            : 'py-8 bg-transparent border-b border-transparent'
+            ? 'py-3 md:py-4 bg-[#07080B]/90 backdrop-blur-md border-b border-[rgba(242,239,233,0.08)]' 
+            : 'py-4 md:py-8 bg-transparent border-b border-transparent'
         }`}
       >
         <a 
@@ -115,14 +115,14 @@ export function Navbar() {
           })}
         </div>
 
-        {/* Mobile Menu Toggle */}
+        {/* Mobile Menu Toggle (44x44px hit target) */}
         <button 
           ref={menuButtonRef}
           type="button"
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
-          className="z-50 rounded p-2 text-white opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 md:hidden"
+          className="z-50 flex h-11 w-11 items-center justify-center rounded-lg text-white opacity-75 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 md:hidden"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           <div className="space-y-1.5 w-5">
@@ -154,22 +154,42 @@ export function Navbar() {
             animate={{ opacity: 1, backdropFilter: 'blur(16px)' }}
             exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 overflow-y-auto bg-[#06070A]/96 px-6 py-20 backdrop-blur-xl sm:gap-6"
+            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-[#06070A]/96 px-6 py-20 backdrop-blur-xl sm:gap-4"
           >
-            {sectionNavigation.map((item, idx) => (
-              <motion.a
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.06 }}
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setMobileMenuOpen(false)}
-                aria-current={activeSection === item.id ? 'location' : undefined}
-                className="rounded px-3 py-1.5 font-mono text-sm uppercase tracking-[0.17em] text-white/65 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 sm:text-base"
-              >
-                <span className="mr-3 text-[10px] text-accent-cyan/70">{item.number}</span>{item.label}
-              </motion.a>
-            ))}
+            {sectionNavigation.map((item, idx) => {
+              const isActive = activeSection === item.id;
+              const accent = navSectionColors[item.id] ?? '#38BDF8';
+              return (
+                <motion.a
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.05 }}
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-current={isActive ? 'location' : undefined}
+                  style={
+                    isActive
+                      ? {
+                          borderColor: `${accent}55`,
+                          backgroundColor: `${accent}14`,
+                          color: '#F2EFE9',
+                        }
+                      : undefined
+                  }
+                  className={`flex min-h-[44px] w-full max-w-xs items-center justify-center rounded-xl border px-5 py-2.5 font-mono text-sm uppercase tracking-[0.17em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 sm:text-base ${
+                    isActive
+                      ? 'font-medium'
+                      : 'border-transparent text-white/65 hover:text-white focus-visible:text-white'
+                  }`}
+                >
+                  <span style={{ color: isActive ? accent : undefined }} className="mr-3 text-[10px] text-accent-cyan/70">
+                    {item.number}
+                  </span>
+                  {item.label}
+                </motion.a>
+              );
+            })}
           </motion.div>
         )}
       </AnimatePresence>

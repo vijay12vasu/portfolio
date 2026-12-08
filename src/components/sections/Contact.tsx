@@ -33,7 +33,7 @@ export function Contact() {
     <section
       id="contact"
       data-section-accent="#FB7185"
-      className="portfolio-section relative z-10 flex min-h-[82svh] items-center overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background pb-28 pt-24 sm:pb-36 sm:pt-32 md:py-40"
+      className="portfolio-section relative z-10 flex min-h-[68svh] items-center overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background pb-20 pt-14 sm:pb-24 sm:pt-16 md:min-h-[82svh] md:py-40"
     >
       <div
         className="pointer-events-none absolute inset-0 z-0"
@@ -52,7 +52,7 @@ export function Contact() {
           transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col items-center"
         >
-          <div className="mb-10 flex items-center gap-4 sm:mb-14">
+          <div className="mb-8 flex items-center gap-4 md:mb-14">
             <span className="h-px w-10 bg-gradient-to-r from-transparent to-accent-cyan/70 sm:w-14" />
             <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent-coral">
               05 / CONTACT
@@ -60,16 +60,16 @@ export function Contact() {
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-accent-amber/70 sm:w-14" />
           </div>
 
-          <h3 className="mb-12 max-w-3xl font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-text-main sm:text-5xl md:mb-14 md:text-6xl">
+          <h3 className="mb-8 max-w-3xl font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-text-main sm:text-5xl md:mb-14 md:text-6xl">
             If you’re building something <span className="text-accent-coral">interesting</span>, reach out.
           </h3>
 
           {/* Email Display + Copy Button */}
-          <div className="relative z-20 mb-12 flex max-w-full flex-wrap items-center justify-center gap-3 sm:mb-14 sm:gap-4">
+          <div className="relative z-20 mb-8 flex max-w-full flex-wrap items-center justify-center gap-2.5 sm:gap-4 md:mb-14">
             <a
               href={`mailto:${profile.contact.email}`}
               aria-label="Send email"
-              className="break-all rounded px-2 py-1 font-display text-base font-bold tracking-tight text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-lg"
+              className="inline-flex min-h-11 items-center break-all rounded px-2 py-1 font-display text-[15px] font-bold tracking-tight text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-lg md:min-h-0"
             >
               {profile.contact.email}
             </a>
@@ -80,7 +80,7 @@ export function Contact() {
               data-cursor-label={copyState === 'success' ? 'Copied' : 'Copy'}
               aria-label={copyState === 'success' ? 'Email copied' : copyState === 'error' ? 'Copy failed' : 'Copy email address'}
               aria-live="polite"
-              className={`flex items-center gap-2 rounded-xl border px-3.5 py-1.5 transition-all focus:outline-none focus:ring-2 focus:ring-accent-cyan/40 ${
+              className={`flex min-h-11 items-center gap-2 rounded-xl border px-4 py-1.5 transition-all focus:outline-none focus:ring-2 focus:ring-accent-cyan/40 md:min-h-0 md:px-3.5 ${
                 copyState === 'success'
                   ? 'border-accent-green/70 bg-accent-green/18 text-accent-green shadow-[0_0_18px_rgba(16,185,129,0.28)]'
                   : copyState === 'error'
@@ -95,7 +95,7 @@ export function Contact() {
           </div>
 
           {/* Contact Links */}
-          <div className="relative z-20 mt-2 flex w-full max-w-2xl flex-wrap justify-center gap-3.5 sm:gap-4">
+          <div className="relative z-20 mt-2 flex w-full max-w-2xl flex-wrap justify-center gap-3 sm:gap-4">
             <Magnetic intensity={0.35}>
               <a
                 href={profile.contact.github}
@@ -103,7 +103,7 @@ export function Contact() {
                 rel="noopener noreferrer"
                 data-cursor-label="GitHub ↗"
                 aria-label="GitHub Profile"
-                className="group flex min-w-36 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-6 py-3.5 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44"
+                className="group flex min-h-11 min-w-[8.5rem] items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-5 py-3 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44 md:min-h-0 md:px-6 md:py-3.5"
               >
                 <FiGithub aria-hidden="true" size={17} />
                 <span className="text-[10px] font-mono uppercase tracking-widest sm:text-[11px]">GitHub</span>
@@ -116,7 +116,7 @@ export function Contact() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn Profile"
-                className="group flex min-w-36 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-6 py-3.5 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44"
+                className="group flex min-h-11 min-w-[8.5rem] items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-5 py-3 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44 md:min-h-0 md:px-6 md:py-3.5"
               >
                 <FiLinkedin aria-hidden="true" size={17} />
                 <span className="text-[10px] font-mono uppercase tracking-widest sm:text-[11px]">LinkedIn</span>
@@ -127,7 +127,7 @@ export function Contact() {
               <a
                 href={`mailto:${profile.contact.email}`}
                 aria-label="Send Email"
-                className="group flex min-w-36 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-6 py-3.5 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44"
+                className="group flex min-h-11 min-w-[8.5rem] items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-5 py-3 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44 md:min-h-0 md:px-6 md:py-3.5"
               >
                 <FiMail aria-hidden="true" size={17} />
                 <span className="text-[10px] font-mono uppercase tracking-widest sm:text-[11px]">Email</span>

@@ -8,7 +8,7 @@ export function BeyondTheCode() {
       id="beyond"
       data-section-accent="#C084FC"
       aria-labelledby="beyond-title"
-      className="relative flex min-h-[58svh] items-center justify-center overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background py-24 md:min-h-[68svh] md:py-32"
+      className="relative flex min-h-[42svh] items-center justify-center overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background py-14 sm:py-16 md:min-h-[68svh] md:py-32"
     >
       <div
         aria-hidden="true"
@@ -27,7 +27,7 @@ export function BeyondTheCode() {
       >
         <p
           id="beyond-title"
-          className="mb-8 flex items-center justify-center gap-3 text-[10px] font-mono uppercase tracking-[0.24em] text-accent-amethyst"
+          className="mb-5 flex items-center justify-center gap-3 text-[10px] font-mono uppercase tracking-[0.24em] text-accent-amethyst md:mb-8"
         >
           <span aria-hidden="true" className="h-px w-10 bg-gradient-to-r from-transparent to-accent-cyan/60" />
           04 / BEYOND

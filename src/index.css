@@ -46,6 +46,7 @@
 
 @layer base {
   html {
+    overflow-x: clip;
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -69,6 +70,7 @@
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: rgba(148, 153, 166, 0.35) transparent;
+    -webkit-overflow-scrolling: touch;
   }
 
   .custom-scrollbar::-webkit-scrollbar {
@@ -253,6 +255,22 @@ html.custom-cursor-active [contenteditable="true"] {
 .sculpture-plane {
   transform-style: preserve-3d;
   transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 220ms ease, opacity 220ms ease;
+}
+
+@media (max-width: 767px) {
+  .sculpture-3d-viewport {
+    perspective: none;
+  }
+
+  .sculpture-3d-stack {
+    transform-style: flat !important;
+    transform: none !important;
+  }
+
+  .sculpture-plane {
+    transform-style: flat !important;
+    transform: none !important;
+  }
 }
 
 /* Tools Section */

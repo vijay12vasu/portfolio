@@ -82,7 +82,7 @@ function TechnologyTile({ skill, index, reduceMotion }: { skill: SkillItem; inde
         tabIndex={0}
         data-cursor-color={color}
         aria-label={`${skill.name}, ${skill.status.toLowerCase()}`}
-        className="tools-tile preserve-3d relative isolate flex min-h-14 min-w-0 items-center gap-3 overflow-hidden rounded-lg border px-3 py-2.5 outline-none transition-[border-color,background-color,transform,box-shadow] duration-250 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 focus-visible:outline-none motion-reduce:transform-none motion-reduce:transition-none"
+        className="tools-tile preserve-3d relative isolate flex min-h-12 min-w-0 items-center gap-2.5 overflow-hidden rounded-lg border px-2.5 py-2 outline-none transition-[border-color,background-color,transform,box-shadow] duration-250 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 focus-visible:outline-none md:min-h-14 md:gap-3 md:px-3 md:py-2.5 motion-reduce:transform-none motion-reduce:transition-none"
       >
         <span
           aria-hidden="true"
@@ -127,7 +127,7 @@ function CategoryRow({ category, index, reduceMotion }: { category: SkillCategor
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: reduceMotion ? 0 : 0.4, delay: reduceMotion ? 0 : index * 0.06 }}
       style={{ '--category-accent': accent } as CSSProperties}
-      className="tools-category grid gap-4 border-t border-[rgba(242,239,233,0.08)] py-5 first:border-t-0 first:pt-0 sm:py-6 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-8 lg:py-6"
+      className="tools-category grid gap-3 border-t border-[rgba(242,239,233,0.08)] py-4 first:border-t-0 first:pt-0 sm:py-5 md:gap-4 md:py-6 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-8 lg:py-6"
     >
       <div className="tools-category-heading flex items-center gap-3 lg:block">
         <span className="tools-category-number font-mono text-[9px] tracking-[0.18em] text-text-subtle lg:mb-2 lg:block">
@@ -139,7 +139,7 @@ function CategoryRow({ category, index, reduceMotion }: { category: SkillCategor
           <span className="tools-category-underline absolute -bottom-2 left-0 h-px w-12" aria-hidden="true" />
         </h4>
       </div>
-      <ul aria-label={label} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+      <ul aria-label={label} className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-2.5 lg:grid-cols-4">
         {category.skills.map((skill, skillIndex) => (
           <TechnologyTile key={skill.name} skill={skill} index={skillIndex} reduceMotion={reduceMotion} />
         ))}
@@ -158,7 +158,7 @@ export function TechStack() {
       ref={sectionRef}
       data-section-accent="#2DD4BF"
       data-in-view={inView ? 'true' : 'false'}
-      className="tools-section relative isolate scroll-mt-16 overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background py-16 sm:py-20 md:py-24"
+      className="tools-section relative isolate scroll-mt-16 overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background py-14 sm:py-16 md:py-24"
     >
       <div className="tools-atmosphere pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div className="tools-ambient tools-ambient-cyan absolute -left-40 top-16 h-[30rem] w-[30rem] rounded-full" />
@@ -173,7 +173,7 @@ export function TechStack() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-32px' }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.45 }}
-          className="mb-10 max-w-3xl sm:mb-12"
+          className="mb-8 max-w-3xl md:mb-12"
         >
           <div className="mb-4 flex items-center gap-3">
             <span aria-hidden="true" className="h-px w-10 bg-[rgba(242,239,233,0.18)]" />

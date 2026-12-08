@@ -9,7 +9,7 @@ export function About() {
     <section
       id="about"
       data-section-accent="#818CF8"
-      className="portfolio-section relative overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background py-20 md:py-28"
+      className="portfolio-section relative overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background py-14 sm:py-16 md:py-28"
     >
       <div
         aria-hidden="true"
@@ -26,13 +26,13 @@ export function About() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-12 flex items-center gap-4"
+          className="mb-8 flex items-center gap-4 md:mb-12"
         >
           <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-accent-indigo">01 / IDENTITY</span>
           <span className="h-px w-14 bg-gradient-to-r from-accent-cyan/70 via-accent-indigo/60 to-accent-gold/50" />
         </motion.div>
 
-        <div className="grid gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20">
+        <div className="grid gap-8 md:gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -43,7 +43,7 @@ export function About() {
               {profile.about.who_i_am}
             </p>
 
-            <article className="mt-12 flex items-start gap-4 border-t border-[rgba(242,239,233,0.09)] pt-8">
+            <article className="mt-8 flex items-start gap-4 border-t border-[rgba(242,239,233,0.09)] pt-6 md:mt-12 md:pt-8">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-accent-gold/30 bg-accent-gold/10">
                 <FiBookOpen aria-hidden="true" className="h-4 w-4 text-accent-gold" />
               </span>
@@ -62,7 +62,7 @@ export function About() {
             transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col divide-y divide-[rgba(242,239,233,0.09)] border-y border-[rgba(242,239,233,0.09)]"
           >
-            <article className="py-6 sm:py-7">
+            <article className="py-5 md:py-6 sm:py-6">
               <div className="mb-3 flex items-center gap-3">
                 <FiLayers aria-hidden="true" className="h-4 w-4 text-accent-cyan" />
                 <h4 className="text-[10px] font-mono uppercase tracking-[0.18em] text-accent-cyan">Current work</h4>
@@ -70,7 +70,7 @@ export function About() {
               <p className="text-sm leading-7 text-text-muted sm:text-[15px]">{profile.about.what_im_building}</p>
             </article>
 
-            <article className="py-6 sm:py-7">
+            <article className="py-5 md:py-6 sm:py-6">
               <div className="mb-3 flex items-center gap-3">
                 <FiCpu aria-hidden="true" className="h-4 w-4 text-accent-indigo" />
                 <h4 className="text-[10px] font-mono uppercase tracking-[0.18em] text-accent-indigo">Focus</h4>

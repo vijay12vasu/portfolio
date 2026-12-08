@@ -110,13 +110,16 @@ export function HeroCanvas({ inView }: { inView: boolean }) {
       const originX = width * 0.58;
       const originY = height * 0.44;
       const cameraZ = 540;
+      const isNarrowViewport = width < 768;
+      const rowStep = isNarrowViewport ? 2 : 1;
+      const colStep = isNarrowViewport ? 2 : 1;
 
-      // Draw far-to-near (row 0 = farthest, row ROWS-1 = nearest)
-      for (let row = 0; row < ROWS; row += 1) {
+      // Draw far-to-near (adaptive lower density on narrow mobile viewports; exact 44x24 on desktop)
+      for (let row = 0; row < ROWS; row += rowStep) {
         const nz = row / (ROWS - 1); // 0 (far) -> 1 (near)
         const worldZBase = (0.5 - nz) * fieldDepth;
 
-        for (let col = 0; col < COLS; col += 1) {
+        for (let col = 0; col < COLS; col += colStep) {
           const nx = col / (COLS - 1); // 0 (left) -> 1 (right)
           const worldXBase = (nx - 0.5) * fieldWidth;
 
