@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
-import { motion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 
 interface MagneticProps {
   children: ReactElement;
@@ -9,31 +9,48 @@ interface MagneticProps {
 
 export function Magnetic({ children, intensity = 0.5 }: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const rafRef = useRef<number | null>(null);
+  const targetRef = useRef({ x: 0, y: 0 });
+  const reduceMotion = useReducedMotion() ?? false;
+
+  useEffect(() => () => {
+    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const applyTransform = () => {
+    rafRef.current = null;
+    if (!ref.current) return;
+    const { x, y } = targetRef.current;
+    ref.current.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+  };
 
   const handleMouse = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
-    const { clientX, clientY } = e;
+    if (reduceMotion || !ref.current) return;
     const { height, width, left, top } = ref.current.getBoundingClientRect();
-    const middleX = clientX - (left + width / 2);
-    const middleY = clientY - (top + height / 2);
-    setPosition({ x: middleX * intensity, y: middleY * intensity });
+    targetRef.current = {
+      x: (e.clientX - (left + width / 2)) * intensity,
+      y: (e.clientY - (top + height / 2)) * intensity,
+    };
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(applyTransform);
+    }
   };
 
   const reset = () => {
-    setPosition({ x: 0, y: 0 });
+    targetRef.current = { x: 0, y: 0 };
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(applyTransform);
+    }
   };
 
   return (
-    <motion.div
+    <div
       ref={ref}
       onMouseMove={handleMouse}
       onMouseLeave={reset}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: 'spring', stiffness: 150, damping: 15, mass: 0.1 }}
-      className="inline-block"
+      className="inline-block transition-transform duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none"
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

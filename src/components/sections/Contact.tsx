@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import { profile } from '../../data/profile';
 import { Magnetic } from '../ui/Magnetic';
 
 export function Contact() {
+  const reduceMotion = useReducedMotion() ?? false;
   const [copyState, setCopyState] = useState<'idle' | 'success' | 'error'>('idle');
   const copyTimeoutRef = useRef<number | null>(null);
 
@@ -29,97 +30,107 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="portfolio-section relative z-10 flex min-h-[75svh] items-center overflow-hidden border-t border-white/[0.04] bg-background py-24 sm:py-32 md:py-40">
-      
-      {/* Very Subtle Ambient Lighting */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute bottom-[-10%] left-[20%] w-[800px] h-[800px] bg-[radial-gradient(ellipse_at_bottom,_var(--color-accent-blue),_transparent_60%)] opacity-[0.05] blur-[150px]" />
-      </div>
-      
-      <div className="relative z-10 mx-auto w-full max-w-4xl px-5 text-center sm:px-6 md:px-12">
+    <section
+      id="contact"
+      data-section-accent="#FB7185"
+      className="portfolio-section relative z-10 flex min-h-[82svh] items-center overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background pb-28 pt-24 sm:pb-36 sm:pt-32 md:py-40"
+    >
+      <div
+        className="pointer-events-none absolute inset-0 z-0"
+        aria-hidden="true"
+        style={{
+          background:
+            'radial-gradient(ellipse 44% 38% at 22% 84%, rgba(56, 189, 248, 0.09), transparent 70%), radial-gradient(ellipse 42% 38% at 78% 20%, rgba(251, 113, 133, 0.09), transparent 70%), radial-gradient(ellipse 36% 32% at 54% 70%, rgba(245, 158, 11, 0.065), transparent 70%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-4xl px-5 text-center sm:px-6 md:px-12 lg:px-28 xl:px-16 2xl:px-12">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col items-center"
         >
-          <div className="mb-12 flex items-center gap-4 sm:mb-16">
-            <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-cyan/60 sm:w-12" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent-cyan">
-              07 / CONTACT
+          <div className="mb-10 flex items-center gap-4 sm:mb-14">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-accent-cyan/70 sm:w-14" />
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent-coral">
+              05 / CONTACT
             </span>
-            <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-violet/50 sm:w-12" />
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-accent-amber/70 sm:w-14" />
           </div>
-          
-          <h3 className="mb-7 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.07em] text-white sm:text-6xl md:mb-10 md:text-[8rem]">
-            Let's build.
+
+          <h3 className="mb-12 max-w-3xl font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-text-main sm:text-5xl md:mb-14 md:text-6xl">
+            If you’re building something <span className="text-accent-coral">interesting</span>, reach out.
           </h3>
-          
-          <p className="mx-auto mb-10 max-w-2xl text-base font-light leading-relaxed text-white/60 sm:mb-14 sm:text-xl md:mb-16 md:text-2xl">
-            Interested in talking or working together?
-          </p>
-          
-          {/* Subtle Email Display */}
-          <div className="relative z-20 mb-12 flex max-w-full flex-wrap items-center justify-center gap-3 sm:mb-16 sm:gap-4 md:mb-20">
-            <a 
-              href={`mailto:${profile.contact.email}`} 
+
+          {/* Email Display + Copy Button */}
+          <div className="relative z-20 mb-12 flex max-w-full flex-wrap items-center justify-center gap-3 sm:mb-14 sm:gap-4">
+            <a
+              href={`mailto:${profile.contact.email}`}
               aria-label="Send email"
               className="break-all rounded px-2 py-1 font-display text-base font-bold tracking-tight text-white/70 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 sm:text-lg"
             >
               {profile.contact.email}
             </a>
-            <button 
+            <button
               type="button"
               onClick={handleCopy}
+              data-cursor-color={copyState === 'success' ? '#10B981' : '#F59E0B'}
+              data-cursor-label={copyState === 'success' ? 'Copied' : 'Copy'}
               aria-label={copyState === 'success' ? 'Email copied' : copyState === 'error' ? 'Copy failed' : 'Copy email address'}
               aria-live="polite"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded transition-colors focus:outline-none focus:ring-2 focus:ring-white/30 ${
-                copyState === 'success' ? 'text-accent-cyan bg-accent-cyan/10' : copyState === 'error' ? 'text-accent-amber bg-accent-amber/10' : 'text-white/40 hover:text-white/80 hover:bg-white/5'
+              className={`flex items-center gap-2 rounded-xl border px-3.5 py-1.5 transition-all focus:outline-none focus:ring-2 focus:ring-accent-cyan/40 ${
+                copyState === 'success'
+                  ? 'border-accent-green/70 bg-accent-green/18 text-accent-green shadow-[0_0_18px_rgba(16,185,129,0.28)]'
+                  : copyState === 'error'
+                    ? 'border-accent-amber/55 bg-accent-amber/15 text-accent-amber'
+                    : 'border-white/10 bg-[#0D1017] text-text-muted hover:border-accent-amber/50 hover:text-text-main'
               }`}
             >
-              <span className="text-[10px] font-mono tracking-widest uppercase">
+              <span className="text-[10px] font-mono font-medium uppercase tracking-widest">
                 {copyState === 'success' ? 'Copied' : copyState === 'error' ? 'Copy failed' : 'Copy'}
               </span>
             </button>
           </div>
 
-          {/* Clean Links */}
-          <div className="relative z-20 mt-6 flex w-full max-w-2xl flex-wrap justify-center gap-3 sm:mt-10 sm:gap-4">
-            <Magnetic intensity={0.4}>
-              <a 
-                href={profile.contact.github} 
-                target="_blank" 
+          {/* Contact Links */}
+          <div className="relative z-20 mt-2 flex w-full max-w-2xl flex-wrap justify-center gap-3.5 sm:gap-4">
+            <Magnetic intensity={0.35}>
+              <a
+                href={profile.contact.github}
+                target="_blank"
                 rel="noopener noreferrer"
+                data-cursor-label="GitHub ↗"
                 aria-label="GitHub Profile"
-                className="group flex min-w-32 items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3 text-white/55 transition duration-300 hover:border-white/20 hover:bg-white/[0.06] hover:text-white focus:outline-none focus:ring-2 focus:ring-accent-cyan/50 sm:min-w-40"
+                className="group flex min-w-36 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-6 py-3.5 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44"
               >
-                <FiGithub aria-hidden="true" size={18} />
-                <span className="text-[10px] font-mono tracking-widest uppercase sm:text-[11px]">GitHub</span>
-              </a>
-            </Magnetic>
-            
-            <Magnetic intensity={0.4}>
-              <a 
-                href={profile.contact.linkedin} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                aria-label="LinkedIn Profile"
-                className="group flex min-w-32 items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3 text-white/55 transition duration-300 hover:border-white/20 hover:bg-white/[0.06] hover:text-white focus:outline-none focus:ring-2 focus:ring-accent-cyan/50 sm:min-w-40"
-              >
-                <FiLinkedin aria-hidden="true" size={18} />
-                <span className="text-[10px] font-mono tracking-widest uppercase sm:text-[11px]">LinkedIn</span>
+                <FiGithub aria-hidden="true" size={17} />
+                <span className="text-[10px] font-mono uppercase tracking-widest sm:text-[11px]">GitHub</span>
               </a>
             </Magnetic>
 
-            <Magnetic intensity={0.4}>
-              <a 
+            <Magnetic intensity={0.35}>
+              <a
+                href={profile.contact.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn Profile"
+                className="group flex min-w-36 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-6 py-3.5 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44"
+              >
+                <FiLinkedin aria-hidden="true" size={17} />
+                <span className="text-[10px] font-mono uppercase tracking-widest sm:text-[11px]">LinkedIn</span>
+              </a>
+            </Magnetic>
+
+            <Magnetic intensity={0.35}>
+              <a
                 href={`mailto:${profile.contact.email}`}
                 aria-label="Send Email"
-                className="group flex min-w-32 items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3 text-white/55 transition duration-300 hover:border-white/20 hover:bg-white/[0.06] hover:text-white focus:outline-none focus:ring-2 focus:ring-accent-cyan/50 sm:min-w-40"
+                className="group flex min-w-36 items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[#0D1017] px-6 py-3.5 text-white/60 transition duration-300 hover:border-white/25 hover:bg-white/[0.04] hover:text-white focus:outline-none focus:ring-2 focus:ring-white/30 sm:min-w-44"
               >
-                <FiMail aria-hidden="true" size={18} />
-                <span className="text-[10px] font-mono tracking-widest uppercase sm:text-[11px]">Email</span>
+                <FiMail aria-hidden="true" size={17} />
+                <span className="text-[10px] font-mono uppercase tracking-widest sm:text-[11px]">Email</span>
               </a>
             </Magnetic>
           </div>

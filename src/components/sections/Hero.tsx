@@ -1,81 +1,43 @@
-import { useState } from 'react';
-import type { PointerEvent } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { profile } from '../../data/profile';
+import { useInViewport } from '../../hooks/useInViewport';
 import { HeroCanvas } from '../ui/HeroCanvas';
 
 export function Hero() {
-  const prefersReducedMotion = useReducedMotion();
-  const nameParts = profile.name.toUpperCase().split(' ');
-  const surnameInitial = nameParts.pop();
-  const givenName = nameParts.join(' ');
-  const [pointerActive, setPointerActive] = useState(false);
-  const pointerX = useMotionValue('50%');
-  const pointerY = useMotionValue('42%');
-  const smoothX = useSpring(pointerX, { damping: 35, stiffness: 100, mass: 0.8 });
-  const smoothY = useSpring(pointerY, { damping: 35, stiffness: 100, mass: 0.8 });
-  const pointerLight = useMotionTemplate`radial-gradient(440px circle at ${smoothX} ${smoothY}, rgba(34, 211, 238, 0.09), transparent 72%)`;
-
-  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (prefersReducedMotion || event.pointerType === 'touch') return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    pointerX.set(`${((event.clientX - bounds.left) / bounds.width) * 100}%`);
-    pointerY.set(`${((event.clientY - bounds.top) / bounds.height) * 100}%`);
-    setPointerActive(true);
-  };
-
-  const handlePointerLeave = () => setPointerActive(false);
+  const { ref: sectionRef, inView } = useInViewport<HTMLElement>('140px 0px');
+  const fullName = profile.name.toUpperCase();
 
   return (
     <section
       id="hero"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative isolate flex min-h-[min(100svh,920px)] items-center overflow-hidden bg-background pb-16 pt-28 md:pb-20 md:pt-32"
+      ref={sectionRef}
+      data-section-accent="#38BDF8"
+      data-in-view={inView ? 'true' : 'false'}
+      className="relative isolate flex min-h-screen items-center bg-[#06070A] py-24 md:py-28"
     >
-      <HeroCanvas />
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: pointerLight, opacity: pointerActive && !prefersReducedMotion ? 1 : 0.35 }}
-      />
+      <HeroCanvas inView={inView} />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 md:px-12">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.75, ease: [0.2, 0.7, 0.2, 1] }}
-          className="hero-copy mx-auto w-full max-w-6xl"
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start px-6 text-left sm:px-10 md:px-12 lg:px-36 xl:px-20 2xl:px-12">
+        <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.26em] text-text-muted">
+          SOFTWARE · SYSTEMS · AI
+        </p>
+
+        <h1
+          aria-label="Vijayaragavan R"
+          style={{
+            wordSpacing: '0.28em',
+            backgroundImage: 'linear-gradient(125deg, #FFFFFF 0%, #EFF6FF 52%, #DDD6FE 100%)',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            filter: 'drop-shadow(0 2px 6px rgba(6, 7, 10, 0.96)) drop-shadow(0 8px 26px rgba(6, 7, 10, 0.85))',
+          }}
+          className="inline-block font-hero text-[clamp(1.6rem,4.4vw,4.55rem)] font-semibold leading-[1.04] tracking-[-0.02em] text-transparent md:whitespace-nowrap"
         >
-          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mb-8">
-            <span className="hero-status-dot h-1.5 w-1.5 rounded-full bg-accent-cyan" aria-hidden="true" />
-            <p className="text-[10px] font-mono uppercase tracking-[0.24em] text-white/55">{profile.heroMetadata.status}</p>
-            <span className="h-3 w-px bg-white/15" aria-hidden="true" />
-            <p className="text-[10px] font-mono uppercase tracking-[0.24em] text-accent-violet/80">{profile.heroMetadata.domain}</p>
-          </div>
+          {fullName}
+        </h1>
 
-          <h1 aria-label="Vijayaragavan R" className="hero-name font-hero font-medium leading-none text-white">
-            <span className="whitespace-nowrap">{givenName}{'\u00a0'}<span className="hero-name-initial">{surnameInitial}</span></span>
-          </h1>
-
-          <div className="mt-7 flex flex-col gap-6 border-l border-accent-cyan/35 pl-5 sm:pl-7 md:mt-9 md:gap-7">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-sm font-medium uppercase tracking-[0.18em] text-white/80 sm:text-base">{profile.role}</h2>
-              <p className="mt-3 max-w-2xl text-sm font-light leading-7 text-white/60 sm:text-base sm:leading-8">
-                I build robust software and explore the intersection of AI and local computing. My work focuses on turning curiosity into functional systems.
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-6 max-w-xl text-[9px] font-mono uppercase leading-5 tracking-[0.16em] text-white/40 sm:mt-7 md:ml-7">
-            {profile.heroMetadata.currently}
-          </p>
-        </motion.div>
-
-        <div className="pointer-events-none absolute bottom-0 right-6 hidden items-center gap-3 text-[9px] font-mono uppercase tracking-[0.18em] text-white/25 lg:flex">
-          <span className="h-px w-12 bg-gradient-to-r from-transparent to-white/30" />
-          Scroll to explore
-        </div>
+        <p className="mt-5 max-w-xl text-base font-normal leading-7 text-text-main/75 md:text-lg">
+          Building backend systems, desktop software, and local AI tools.
+        </p>
       </div>
     </section>
   );

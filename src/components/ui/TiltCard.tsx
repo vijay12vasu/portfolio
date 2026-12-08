@@ -1,6 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { motion, useSpring, useTransform, useMotionValue } from 'framer-motion';
-import { useProximity } from '../../hooks/useProximity';
+import React, { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 interface TiltCardProps {
   children: React.ReactNode;
@@ -8,57 +7,57 @@ interface TiltCardProps {
   onClick?: () => void;
 }
 
-export function TiltCard({ children, className = "", onClick }: TiltCardProps) {
+export function TiltCard({ children, className = '', onClick }: TiltCardProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const proximity = useProximity(ref, 150);
+  const rafRef = useRef<number | null>(null);
+  const tiltRef = useRef({ rx: 0, ry: 0, mx: 50, my: 50 });
+  const reduceMotion = useReducedMotion() ?? false;
 
-  // Motion values for precise cursor tracking
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+  useEffect(() => () => {
+    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+  }, []);
 
-  // Smooth springs for rotation
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [10, -10]), { damping: 30, stiffness: 200, mass: 0.5 });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-10, 10]), { damping: 30, stiffness: 200, mass: 0.5 });
+  const flushTilt = () => {
+    rafRef.current = null;
+    const el = ref.current;
+    if (!el) return;
+    const { rx, ry, mx, my } = tiltRef.current;
+    el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+    el.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+    el.style.setProperty('--my', `${my.toFixed(1)}%`);
+  };
 
-  // Glossy glare effect tracking the cursor
-  const glareX = useSpring(useTransform(mouseX, [-0.5, 0.5], [100, -100]), { damping: 30, stiffness: 200 });
-  const glareY = useSpring(useTransform(mouseY, [-0.5, 0.5], [100, -100]), { damping: 30, stiffness: 200 });
-  const glareOpacity = useSpring(isHovered ? 0.15 : 0, { damping: 30, stiffness: 200 });
-
-  // Proximity Z-lift
-  const proximityZ = useTransform(proximity, [0, 1], [0, 10]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || e.pointerType === 'touch' || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    
-    // Calculate normalized coordinates (-0.5 to 0.5)
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    
-    mouseX.set(x);
-    mouseY.set(y);
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    tiltRef.current = {
+      rx: -ny * 8,
+      ry: nx * 8,
+      mx: ((nx + 1) / 2) * 100,
+      my: ((ny + 1) / 2) * 100,
+    };
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(flushTilt);
+    }
   };
 
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    mouseX.set(0);
-    mouseY.set(0);
+  const handlePointerLeave = () => {
+    tiltRef.current = { rx: 0, ry: 0, mx: 50, my: 50 };
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(flushTilt);
+    }
   };
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       onClick={onClick}
-      role={onClick ? "button" : undefined}
+      role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={(e) => {
         if (onClick && (e.key === 'Enter' || e.key === ' ')) {
@@ -66,32 +65,31 @@ export function TiltCard({ children, className = "", onClick }: TiltCardProps) {
           onClick();
         }
       }}
-      className={`relative preserve-3d will-change-transform ${onClick ? 'focus:outline-none focus:ring-2 focus:ring-white/50 text-left w-full' : ''} ${className}`}
-      style={{
-        rotateX,
-        rotateY,
-        transformPerspective: 1000,
-        z: isHovered ? 20 : proximityZ
-      }}
+      style={
+        reduceMotion
+          ? undefined
+          : {
+              transform: 'perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))',
+            }
+      }
+      className={`group preserve-3d relative transition-transform duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none ${
+        onClick ? 'w-full text-left focus:outline-none focus:ring-2 focus:ring-accent-cyan/50' : ''
+      } ${className}`}
     >
-      {/* Glossy Glare Overlay */}
-      <motion.div
-        className="absolute inset-0 z-50 pointer-events-none mix-blend-overlay rounded-inherit overflow-hidden"
-        style={{ opacity: glareOpacity }}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:hidden"
+        style={{
+          background:
+            'radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.14), rgba(217, 70, 239, 0.08) 45%, transparent 72%)',
+        }}
+      />
+      <div
+        className="backface-hidden preserve-3d h-full w-full"
+        style={reduceMotion ? undefined : { transform: 'translateZ(18px)' }}
       >
-        <motion.div
-          className="absolute inset-0 w-full h-full bg-gradient-to-tr from-white to-transparent blur-md"
-          style={{
-            x: glareX,
-            y: glareY,
-          }}
-        />
-      </motion.div>
-      
-      {/* Content wrapper with backface culling to ensure smooth 3D text */}
-      <div className="w-full h-full backface-hidden preserve-3d" style={{ transform: 'translateZ(20px)' }}>
         {children}
       </div>
-    </motion.div>
+    </div>
   );
 }

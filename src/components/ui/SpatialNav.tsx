@@ -1,38 +1,69 @@
-import { motion } from 'framer-motion';
 import { sectionNavigation } from '../../data/navigation';
 import { useActiveSection } from '../../hooks/useActiveSection';
+
+const sectionColors: Record<string, string> = {
+  hero: '#38BDF8',
+  about: '#818CF8',
+  stack: '#2DD4BF',
+  projects: '#F59E0B',
+  beyond: '#C084FC',
+  contact: '#FB7185',
+};
 
 export function SpatialNav() {
   const active = useActiveSection();
 
   return (
-    <nav aria-label="Section navigation" className="fixed left-6 top-1/2 -translate-y-1/2 z-[100] hidden xl:flex flex-col gap-5 mix-blend-difference preserve-3d perspective-1000">
+    <nav
+      aria-label="Section navigation"
+      className="fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-3.5 lg:flex xl:left-6"
+    >
+      {/* Subtle 1px vertical track line */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1.5 left-[3px] top-1.5 w-px bg-[rgba(242,239,233,0.12)]"
+      />
+
       {sectionNavigation.map((section) => {
         const isActive = active === section.id;
+        const accent = sectionColors[section.id] ?? '#38BDF8';
         return (
-          <div 
-            key={section.id} 
-            className="flex items-center gap-3 preserve-3d transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
-            style={{ transform: isActive ? 'translateZ(20px)' : 'translateZ(0px)' }}
+          <a
+            key={section.id}
+            href={`#${section.id}`}
+            aria-current={isActive ? 'location' : undefined}
+            className="group relative flex items-center gap-3.5 whitespace-nowrap rounded py-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-cyan/70"
           >
-            <motion.div 
-              className={`w-[1px] transition-all duration-700 ease-out ${
-                isActive ? 'h-6 bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'h-3 bg-white/20'
-              }`} 
-            />
-            <a
-              href={`#${section.id}`}
-              aria-current={isActive ? 'location' : undefined}
-              className={`text-[9px] font-mono tracking-widest uppercase transition-all duration-700 ease-out cursor-none focus:outline-none focus:ring-1 focus:ring-white/30 rounded px-1 -ml-1 ${
-                isActive 
-                  ? 'text-white translate-x-1 font-semibold' 
-                  : 'text-white/30 hover:text-white/70 hover:translate-x-0.5'
+            {/* Glowing active indicator dot/bar on the vertical track */}
+            <span
+              aria-hidden="true"
+              style={
+                isActive
+                  ? {
+                      backgroundColor: accent,
+                      boxShadow: `0 0 10px ${accent}`,
+                    }
+                  : undefined
+              }
+              className={`relative z-10 block shrink-0 rounded-full transition-all duration-300 ${
+                isActive
+                  ? 'h-4 w-[7px]'
+                  : 'ml-[1px] h-[5px] w-[5px] bg-[rgba(242,239,233,0.28)] group-hover:scale-125 group-hover:bg-text-main/80'
               }`}
-              data-cursor="hover"
+            />
+
+            <span
+              style={isActive ? { color: accent } : undefined}
+              className={`font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-200 ${
+                isActive
+                  ? 'font-medium'
+                  : 'text-text-muted/75 group-hover:text-text-main'
+              }`}
             >
-              {section.number} / {section.label}
-            </a>
-          </div>
+              <span className="mr-2 tabular-nums opacity-75">{section.number}</span>
+              {section.label}
+            </span>
+          </a>
         );
       })}
     </nav>

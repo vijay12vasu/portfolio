@@ -1,546 +1,446 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { motion, useSpring, useMotionValue, useTransform, MotionValue, useMotionTemplate, useAnimationFrame } from 'framer-motion';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { PointerEvent } from 'react';
-import { useProximity } from '../../hooks/useProximity';
-
-// ═══════════════════════════════════════════════════════════════
-// TOPIC DATA
-// ═══════════════════════════════════════════════════════════════
+import { useInViewport } from '../../hooks/useInViewport';
 
 const spatialNodes = [
-  { 
-    id: 'systems', 
-    label: 'SYSTEMS', 
-    color: 'bg-accent-cyan', 
-    colorVar: 'var(--color-accent-cyan)', 
-    items: ['Technology', 'How Things Work'], 
-    desc: 'I like figuring out how things work behind the scenes, from everyday computers to new software tools.', 
-    x: '20%', y: '25%', z: -40,
-    shape: 'rounded-none border-t border-l'
+  {
+    id: 'systems',
+    label: 'SYSTEMS',
+    hex: '#38BDF8',
+    items: ['Technology', 'How Things Work'],
+    desc: 'I like taking apart how everyday tools and software work underneath the interface.',
+    x: '20%',
+    y: '25%',
+    parallaxDepth: -40,
+    shape: 'rounded-none border-t border-l',
+    hitSize: 'w-44 h-24',
   },
-  { 
-    id: 'strategy', 
-    label: 'STRATEGY', 
-    color: 'bg-accent-blue', 
-    colorVar: 'var(--color-accent-blue)', 
-    items: ['Chess', 'Problem Solving'], 
-    desc: 'I enjoy games and puzzles that require pattern recognition and thinking a few steps ahead.', 
-    x: '50%', y: '12%', z: -20,
-    shape: 'rounded-sm rotate-45'
+  {
+    id: 'strategy',
+    label: 'STRATEGY',
+    hex: '#818CF8',
+    items: ['Chess', 'Problem Solving'],
+    desc: 'Chess, logic puzzles, and anything that rewards thinking three moves ahead.',
+    x: '50%',
+    y: '12%',
+    parallaxDepth: -20,
+    shape: 'rounded-sm rotate-45',
+    hitSize: 'w-40 h-28',
   },
-  { 
-    id: 'human-thinking', 
-    label: 'HUMAN\nTHINKING', 
-    color: 'bg-accent-violet', 
-    colorVar: 'var(--color-accent-violet)', 
-    items: ['Psychology', 'Philosophy'], 
-    desc: 'I am curious about why people make certain decisions and how we form our understanding of the world.', 
-    x: '80%', y: '25%', z: 30,
-    shape: 'rounded-[2rem]'
+  {
+    id: 'human-thinking',
+    label: 'HUMAN\nTHINKING',
+    hex: '#C084FC',
+    items: ['Psychology', 'Philosophy'],
+    desc: 'Why people decide what they decide, and how mental habits shape judgment.',
+    x: '80%',
+    y: '25%',
+    parallaxDepth: 30,
+    shape: 'rounded-[2rem]',
+    hitSize: 'w-44 h-24',
   },
-  { 
-    id: 'space-science', 
-    label: 'SPACE &\nSCIENCE', 
-    color: 'bg-accent-magenta', 
-    colorVar: 'var(--color-accent-magenta)', 
-    items: ['Documentaries', 'Physics'], 
-    desc: 'I spend a lot of time reading and watching documentaries to learn about how the universe operates.', 
-    x: '85%', y: '50%', z: -60,
-    shape: 'rounded-full'
+  {
+    id: 'space-science',
+    label: 'SPACE &\nSCIENCE',
+    hex: '#FB7185',
+    items: ['Documentaries', 'Physics'],
+    desc: 'Physics, cosmology, and long documentaries about how the physical world runs.',
+    x: '85%',
+    y: '50%',
+    parallaxDepth: -60,
+    shape: 'rounded-full',
+    hitSize: 'w-44 h-28',
   },
-  { 
-    id: 'creativity', 
-    label: 'CREATIVITY', 
-    color: 'bg-accent-magenta', 
-    colorVar: 'var(--color-accent-magenta)', 
-    items: ['Drawing & Art', 'Writing'], 
-    desc: 'I like sketching and making things visually when I want a break from the screen.', 
-    x: '75%', y: '80%', z: 10,
-    shape: 'rounded-[40%_60%_70%_30%]'
+  {
+    id: 'creativity',
+    label: 'CREATIVITY',
+    hex: '#FBBF24',
+    items: ['Drawing & Art', 'Writing'],
+    desc: 'Sketching and writing by hand when I need a break from screens.',
+    x: '75%',
+    y: '80%',
+    parallaxDepth: 10,
+    shape: 'rounded-[40%_60%_70%_30%]',
+    hitSize: 'w-44 h-24',
   },
-  { 
-    id: 'discovery', 
-    label: 'DISCOVERY', 
-    color: 'bg-accent-blue', 
-    colorVar: 'var(--color-accent-blue)', 
-    items: ['Mystery & Detective', 'Exploring New Places'], 
-    desc: 'I really enjoy detective stories, riddles, and figuring out how hidden facts connect.', 
-    x: '50%', y: '88%', z: 40,
-    shape: 'rounded-sm border-dashed'
+  {
+    id: 'discovery',
+    label: 'DISCOVERY',
+    hex: '#34D399',
+    items: ['Mystery & Detective', 'Exploring New Places'],
+    desc: 'Detective fiction, riddles, and piecing together small clues.',
+    x: '50%',
+    y: '88%',
+    parallaxDepth: 40,
+    shape: 'rounded-sm border-dashed',
+    hitSize: 'w-44 h-24',
   },
-  { 
-    id: 'experimentation', 
-    label: 'EXPERIMENTATION', 
-    color: 'bg-accent-cyan', 
-    colorVar: 'var(--color-accent-cyan)', 
-    items: ['Building Things', 'Trying New Activities'], 
-    desc: 'Testing out new ideas and building small side projects just for fun.', 
-    x: '25%', y: '80%', z: -10,
-    shape: 'rounded-sm border-double border-4'
+  {
+    id: 'experimentation',
+    label: 'EXPERIMENTATION',
+    hex: '#2DD4BF',
+    items: ['Building Things', 'Trying New Activities'],
+    desc: 'Small side builds and odd tests run purely to see what happens.',
+    x: '25%',
+    y: '80%',
+    parallaxDepth: -10,
+    shape: 'rounded-sm border-double border-4',
+    hitSize: 'w-48 h-24',
   },
-  { 
-    id: 'unusual-skills', 
-    label: 'UNUSUAL\nSKILLS', 
-    color: 'bg-accent-violet', 
-    colorVar: 'var(--color-accent-violet)', 
-    items: ['Practical Skills', 'Mentalism & Magic'], 
-    desc: 'Learning how to build or fix things in the real world instead of just in software.', 
-    x: '15%', y: '50%', z: 20,
-    shape: 'rounded-xl skew-x-[-8deg]'
-  }
+  {
+    id: 'unusual-skills',
+    label: 'UNUSUAL\nSKILLS',
+    hex: '#FB923C',
+    items: ['Practical Skills', 'Mentalism & Magic'],
+    desc: 'Practical hands-on skills and sleight-of-hand mechanics outside software.',
+    x: '15%',
+    y: '50%',
+    parallaxDepth: 20,
+    shape: 'rounded-xl skew-x-[-8deg]',
+    hitSize: 'w-44 h-24',
+  },
 ];
 
-const nodeTextColors: Record<string, string> = {
-  'bg-accent-cyan': 'text-accent-cyan',
-  'bg-accent-blue': 'text-accent-blue',
-  'bg-accent-violet': 'text-accent-violet',
-  'bg-accent-magenta': 'text-accent-magenta',
-};
-
-// ═══════════════════════════════════════════════════════════════
-// LAYER A: VISUAL COMPONENTS — pointer-events: none
-//
-// These render the visible constellation. They have all 3D
-// effects (parallax, translateZ, blur, opacity, scale, glow)
-// but NEVER control interaction or content display.
-// ═══════════════════════════════════════════════════════════════
-
-function VisualCuriosityCore({ isActive: _isActive, isFaded }: { isActive: boolean; isFaded: boolean }) {
-  const coreRef = useRef<HTMLDivElement>(null);
-  const proximity = useProximity(coreRef, 400);
-
-  const springConfig = { damping: 25, stiffness: 120, mass: 0.8 };
-  const isFadedMV = useSpring(isFaded ? 1 : 0, springConfig);
-
-  const coreScale = useTransform(proximity, [0, 1], [1, 1.2]);
-  const ringScale = useTransform(proximity, [0, 1], [1, 0.9]);
-  const rawGlow = useTransform(proximity, [0, 1], [0.3, 1]);
-  const textOpacity = useTransform(proximity, [0, 1], [0.3, 0.8]);
-  
-  // Reduce glow when another topic is active (faded state)
-  const coreGlow = useTransform(
-    [rawGlow, isFadedMV],
-    ([g, f]) => (g as number) * (1 - (f as number) * 0.5)
-  );
-  
-  // The core itself glows based on cursor proximity
-
+function VisualCuriosityCore({
+  isActive,
+  isFaded,
+}: {
+  isActive: boolean;
+  isFaded: boolean;
+}) {
   return (
-    <div 
-      ref={coreRef}
-      className="absolute top-[50%] left-[50%] flex flex-col items-center justify-center z-[15] pointer-events-none preserve-3d" 
-      style={{ transform: 'translate(-50%, -50%) translateZ(10px)' }}
+    <div
+      className="pointer-events-none absolute left-[50%] top-[50%] z-[15] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center transition-opacity duration-200"
+      style={{ opacity: isFaded ? 0.38 : 1 }}
     >
-      <div className="relative flex items-center justify-center w-32 h-32">
-        {/* Node-centered localized light field */}
-        <motion.div 
-          className="absolute inset-[-50%] pointer-events-none mix-blend-screen blur-[20px] rounded-full" 
-          style={{ 
-            background: 'radial-gradient(circle at center, rgba(255, 255, 255, 0.4), transparent 70%)',
-            opacity: coreGlow,
-            transform: 'translateZ(0px)'
+      <div className="relative flex h-32 w-32 items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[-45%] rounded-full transition-opacity duration-200"
+          style={{
+            background: 'radial-gradient(circle at center, rgba(56, 189, 248, 0.24), rgba(192, 132, 252, 0.12) 48%, transparent 72%)',
+            opacity: isActive ? 1 : 0.65,
           }}
         />
-        
-        <motion.div 
-          className="absolute w-12 h-12 rounded-full border border-white/20 animate-[spin_10s_linear_infinite]" 
-          style={{ borderStyle: 'dashed', scale: ringScale, opacity: coreGlow }} 
+        <div
+          className="absolute h-14 w-14 rounded-full border border-accent-cyan/50 animate-[spin_14s_linear_infinite]"
+          style={{ borderStyle: 'dashed' }}
         />
-        <motion.div 
-          className="absolute w-8 h-8 rounded-full border border-white/10" 
-          style={{ scale: coreScale, opacity: coreGlow }}
-        />
-        <motion.div 
-          className="w-2 h-2 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.6)]" 
-          style={{ scale: coreScale, opacity: coreGlow }}
-        />
+        <div className={`absolute h-9 w-9 rounded-full border border-accent-amethyst/45 transition-transform duration-200 ${isActive ? 'scale-115' : 'scale-100'}`} />
+        <div className={`h-2.5 w-2.5 rounded-full bg-text-main shadow-[0_0_16px_rgba(56,189,248,0.75)] transition-transform duration-200 ${isActive ? 'scale-125' : 'scale-100'}`} />
       </div>
-      <motion.span 
-        className="mt-2 text-[9px] font-mono tracking-[0.4em] text-white/30 backdrop-blur-sm px-2 absolute top-full"
-        style={{ opacity: textOpacity }}
-      >
-        CURIOSITY_CORE
-      </motion.span>
+      <span className="absolute top-full mt-2 px-2 text-[9px] font-mono tracking-[0.36em] text-text-muted">
+        CURIOSITY
+      </span>
     </div>
   );
 }
 
-function VisualNode({ 
-  node, i, isActive, isFaded, globalMouseX, globalMouseY
-}: { 
-  node: typeof spatialNodes[0]; 
+function VisualNode({
+  node,
+  i,
+  isActive,
+  isFaded,
+  reduceMotion,
+}: {
+  node: typeof spatialNodes[0];
   i: number;
   isActive: boolean;
   isFaded: boolean;
-  globalMouseX: MotionValue<number>;
-  globalMouseY: MotionValue<number>;
+  reduceMotion: boolean;
 }) {
-  const nodeRef = useRef<HTMLDivElement>(null);
-  const proximity = useProximity(nodeRef, 180);
-  
-  // Parallax — must match the hit target's parallax exactly
-  const parallaxFactorX = node.z * 0.15;
-  const parallaxFactorY = node.z * 0.15;
-  const parallaxX = useTransform(globalMouseX, [0, 1], [-parallaxFactorX, parallaxFactorX]);
-  const parallaxY = useTransform(globalMouseY, [0, 1], [-parallaxFactorY, parallaxFactorY]);
-  const combinedTransform = useMotionTemplate`translate(-50%, -50%) translate3d(${parallaxX}px, ${parallaxY}px, ${node.z}px)`;
-
-  // Smooth springs for visual transitions
-  const springConfig = { damping: 25, stiffness: 120, mass: 0.8 };
-  const isActiveMV = useSpring(isActive ? 1 : 0, springConfig);
-  const isFadedMV = useSpring(isFaded ? 1 : 0, springConfig);
-
-  // Z pop on hover
-  const activeZOffset = useTransform(
-    [proximity, isActiveMV, isFadedMV],
-    ([prox, act, fad]) => {
-      const p = prox as number, a = act as number, f = fad as number;
-      return a * 60 + f * -10 + Math.max(0, 1 - a - f) * (p * 20);
-    }
-  );
-
-  const baseScale = node.z < 0 ? 0.95 : node.z > 0 ? 1.05 : 1;
-  const activeScale = useTransform(
-    [proximity, isActiveMV],
-    ([prox, act]) => {
-      const a = act as number, p = prox as number;
-      return a * (baseScale + 0.1) + (1 - a) * (baseScale + p * 0.05);
-    }
-  );
-
-  // Depth changes emphasis, not existence.
-  // We remove the hard 2px blur that made text illegible, and raise the opacity floor
-  // so it multiplies reasonably with the 10% border and 70% text opacities.
-  const activeBlur = useTransform(
-    [isActiveMV, isFadedMV],
-    ([, fad]) => (fad as number) * 4,
-  );
-  const blurFilter = useMotionTemplate`blur(${activeBlur}px)`;
-
-  const baseOpacity = node.z < -30 ? 0.85 : 1;
-  const activeOpacity = useTransform(
-    [isActiveMV, isFadedMV],
-    ([act, fad]) => {
-      const a = act as number, f = fad as number;
-      return a * 1 + f * 0.15 + Math.max(0, 1 - a - f) * baseOpacity;
-    }
-  );
-
-  const proximityAura = useTransform(proximity, [0, 1], [0, 0.2]);
-  const auraOpacity = useTransform(
-    [isActiveMV, proximityAura],
-    ([act, proxAura]) => {
-      const a = act as number, p = proxAura as number;
-      return a * 0.4 + (1 - a) * p;
-    }
-  );
-  const auraScale = useTransform(isActiveMV, [0, 1], [1, 1.5]);
-
-  const lightProximity = useProximity(nodeRef, 400); // Wide light radius
-  const lightOpacity = useTransform(lightProximity, [0, 1], [0, 0.8]);
-
-  // The node itself catches light based on cursor distance. No moving flashlight needed.
+  const activeZ = reduceMotion ? 0 : isActive ? 32 : 0;
+  const scale = isActive ? 1.09 : node.parallaxDepth < 0 ? 0.96 : node.parallaxDepth > 0 ? 1.04 : 1;
 
   return (
-    <motion.div
-      ref={nodeRef}
-      className="absolute pointer-events-none flex items-center justify-center preserve-3d"
-      style={{ left: node.x, top: node.y, transform: combinedTransform }}
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7, delay: i * 0.1 }}
+    <div
+      className="pointer-events-none absolute flex items-center justify-center preserve-3d transition-transform duration-200 ease-out"
+      style={{
+        left: node.x,
+        top: node.y,
+        opacity: isFaded ? 0.24 : 1,
+        zIndex: isActive ? 30 : 20,
+        transform: reduceMotion
+          ? 'translate(-50%, -50%)'
+          : `translate(-50%, -50%) translate3d(calc(var(--mx, 0) * ${(node.parallaxDepth * 0.14).toFixed(2)}px), calc(var(--my, 0) * ${(node.parallaxDepth * 0.14).toFixed(2)}px), ${activeZ}px) scale(${scale})`,
+      }}
     >
-      {/* Inner div: MotionValues are sole controllers of opacity/scale/blur/z.
-          NO initial/whileInView here — those would conflict with the MotionValues
-          and leave nodes with baseOpacity < 1 stuck invisible. */}
-      <motion.div
-        style={{ 
-          z: activeZOffset,
-          opacity: activeOpacity,
-          filter: blurFilter,
-          scale: activeScale,
-          transformOrigin: "center center"
-        }}
-        className="relative flex items-center justify-center preserve-3d"
-      >
-        <motion.div 
-          className={`absolute inset-0 ${node.color} blur-[40px] rounded-full`} 
-          style={{ opacity: auraOpacity, scale: auraScale }}
-        />
-        
-        {/* Node-centered localized light field */}
-        <motion.div 
-          className="absolute inset-[-50%] pointer-events-none mix-blend-screen blur-[20px] rounded-full" 
-          style={{ 
-            background: `radial-gradient(circle at center, color-mix(in srgb, ${node.colorVar} 40%, transparent), transparent 70%)`,
-            opacity: lightOpacity,
-            transform: 'translateZ(0px)'
+      <div className="relative flex items-center justify-center preserve-3d">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[-45%] rounded-full transition-opacity duration-200"
+          style={{
+            background: `radial-gradient(circle at center, color-mix(in srgb, ${node.hex} 34%, transparent), transparent 72%)`,
+            opacity: isActive ? 0.95 : 0.36,
           }}
         />
-        
-        <div className={`
-          px-8 py-5 flex items-center justify-center shadow-xl transition-all duration-150 backdrop-blur-md z-10 border
-          ${node.shape}
-          ${isActive 
-            ? 'bg-[#0a0a0f]/90 border-white/30 shadow-[0_0_30px_rgba(0,0,0,0.8)]' 
-            : 'bg-[#030305]/40 border-white/10'}
-        `}>
-          <div className={`
-            transition-all duration-150 text-center
-            ${node.id === 'strategy' ? '-rotate-45' : ''}
-            ${node.id === 'unusual-skills' ? 'skew-x-[8deg]' : ''}
-          `}>
-            <span className={`
-              text-[9px] font-mono uppercase block mb-1 tracking-[0.2em] transition-colors duration-150
-              ${isActive ? 'text-white/80 opacity-100' : 'text-white/40 opacity-60'}
-            `}>
-              ID_{i + 1}
+
+        <div
+          style={{
+            borderColor: isActive
+              ? `color-mix(in srgb, ${node.hex} 85%, #F2EFE9)`
+              : `color-mix(in srgb, ${node.hex} 38%, rgba(242,239,233,0.12))`,
+            boxShadow: isActive
+              ? `0 18px 42px rgba(0,0,0,0.85), 0 0 26px color-mix(in srgb, ${node.hex} 34%, transparent)`
+              : `0 10px 28px rgba(0,0,0,0.55), 0 0 12px color-mix(in srgb, ${node.hex} 10%, transparent)`,
+          }}
+          className={`
+            preserve-3d z-10 flex items-center justify-center border px-8 py-5 transition-colors duration-150
+            ${node.shape}
+            ${isActive ? 'bg-surface-elevated' : 'bg-surface/95'}
+          `}
+        >
+          <div
+            style={reduceMotion ? undefined : { transform: 'translateZ(14px)' }}
+            className={`
+              text-center transition-colors duration-150
+              ${node.id === 'strategy' ? '-rotate-45' : ''}
+              ${node.id === 'unusual-skills' ? 'skew-x-[8deg]' : ''}
+            `}
+          >
+            <span
+              style={{ color: node.hex }}
+              className={`mb-1 flex items-center justify-center gap-1.5 text-[9px] font-mono uppercase tracking-[0.2em] ${
+                isActive ? 'opacity-100' : 'opacity-85'
+              }`}
+            >
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: node.hex }} />
+              0{i + 1}
             </span>
-            <h4 className={`
-              text-sm font-medium tracking-[0.15em] whitespace-pre-line leading-tight transition-colors duration-150
-              ${isActive ? 'text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]' : 'text-white/70'}
-            `}>
+            <h4
+              className={`
+                whitespace-pre-line text-sm font-medium leading-tight tracking-[0.15em]
+                ${isActive ? 'text-text-main' : 'text-text-main/90'}
+              `}
+            >
               {node.label}
             </h4>
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
-// ═══════════════════════════════════════════════════════════════
-// LAYER B: INTERACTION HIT TARGETS — transparent, no visuals
-//
-// These are invisible buttons that track the same spatial
-// position as their visual counterparts. A data attribute lets
-// the popup layer query the active target without a ref registry.
-//
-// They NEVER have: opacity, blur, scale, glow, popups,
-// overflow:hidden, or any visual depth styling.
-// ═══════════════════════════════════════════════════════════════
-
 function NodeHitTarget({
   node,
-  globalMouseX,
-  globalMouseY,
-  onActivate,
-  onDeactivate
+  isPinned,
+  onHover,
+  onLeave,
+  onTogglePin,
+  reduceMotion,
 }: {
   node: typeof spatialNodes[0];
-  globalMouseX: MotionValue<number>;
-  globalMouseY: MotionValue<number>;
-  onActivate: () => void;
-  onDeactivate: () => void;
+  isPinned: boolean;
+  onHover: () => void;
+  onLeave: () => void;
+  onTogglePin: () => void;
+  reduceMotion: boolean;
 }) {
-  // Parallax must match VisualNode exactly
-  const parallaxFactorX = node.z * 0.15;
-  const parallaxFactorY = node.z * 0.15;
-  const parallaxX = useTransform(globalMouseX, [0, 1], [-parallaxFactorX, parallaxFactorX]);
-  const parallaxY = useTransform(globalMouseY, [0, 1], [-parallaxFactorY, parallaxFactorY]);
-  const combinedTransform = useMotionTemplate`translate(-50%, -50%) translate3d(${parallaxX}px, ${parallaxY}px, ${node.z}px)`;
-  
   return (
-    <motion.button
-      className="absolute w-40 h-16 cursor-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-      style={{ 
-        left: node.x, 
-        top: node.y, 
-        transform: combinedTransform,
+    <button
+      type="button"
+      className={`absolute ${node.hitSize} rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-4 focus-visible:ring-offset-background`}
+      style={{
+        left: node.x,
+        top: node.y,
+        transform: reduceMotion
+          ? 'translate(-50%, -50%)'
+          : `translate(-50%, -50%) translate3d(calc(var(--mx, 0) * ${(node.parallaxDepth * 0.14).toFixed(2)}px), calc(var(--my, 0) * ${(node.parallaxDepth * 0.14).toFixed(2)}px), 0px)`,
         background: 'transparent',
         border: 'none',
         pointerEvents: 'auto',
-        zIndex: 60
+        zIndex: 40,
       }}
-      onMouseEnter={onActivate}
-      onMouseLeave={onDeactivate}
-      onFocus={onActivate}
-      onBlur={onDeactivate}
-      onClick={onActivate}
-      data-cursor="hover"
+      onPointerEnter={onHover}
+      onMouseEnter={onHover}
+      onPointerLeave={onLeave}
+      onMouseLeave={onLeave}
+      onFocus={onHover}
+      onBlur={onLeave}
+      onClick={(e) => {
+        e.stopPropagation();
+        onTogglePin();
+      }}
+      data-cursor-color={node.hex}
       data-topic={node.id}
-      tabIndex={0}
+      aria-pressed={isPinned}
       aria-label={node.label.replace('\n', ' ')}
     />
   );
 }
 
-// ═══════════════════════════════════════════════════════════════
-// LAYER C: POPUP PRESENTATION — outside 3D tree
-//
-// Rendered as a flat 2D layer on top of the constellation.
-// Reads activeTopicId to determine what to show.
-// Reads the hit target's getBoundingClientRect() via
-// useAnimationFrame for continuous position tracking.
-//
-// This layer NEVER inherits 3D transforms, blur, opacity,
-// or scale from visual nodes.
-// ═══════════════════════════════════════════════════════════════
-
 function PopupLayer({
   activeTopicId,
-  getConstellation
+  isPinned,
+  getConstellation,
 }: {
   activeTopicId: string | null;
+  isPinned: boolean;
   getConstellation: () => HTMLDivElement | null;
 }) {
   const popupRef = useRef<HTMLDivElement>(null);
-  
-  // Continuously track hit target position via direct DOM writes (no React re-renders)
-  useAnimationFrame(() => {
+
+  const positionPopup = useCallback(() => {
     const constellation = getConstellation();
-    if (!activeTopicId || !popupRef.current || !constellation) return;
-    const el = constellation.querySelector<HTMLButtonElement>(`[data-topic="${activeTopicId}"]`);
-    if (!el) return;
-    
-    const rect = el.getBoundingClientRect();
+    const popupEl = popupRef.current;
+    if (!activeTopicId || !popupEl || !constellation) return;
+
+    const targetEl = constellation.querySelector<HTMLButtonElement>(`[data-topic="${activeTopicId}"]`);
+    if (!targetEl) return;
+
+    const targetRect = targetEl.getBoundingClientRect();
     const containerRect = constellation.getBoundingClientRect();
-    
-    const relCenterX = rect.left - containerRect.left + rect.width / 2;
-    const relTop = rect.top - containerRect.top;
-    const relBottom = relTop + rect.height;
-    
-    // Use static node percentages for directional layout decisions
-    const nodeData = activeTopicId === 'curiosity'
-      ? { x: '50%', y: '50%' }
-      : spatialNodes.find(n => n.id === activeTopicId);
+    const popupWidth = popupEl.offsetWidth || 320;
+    const popupHeight = popupEl.offsetHeight || 190;
+    const padding = 16;
+
+    const nodeData =
+      activeTopicId === 'curiosity'
+        ? { x: '50%', y: '50%' }
+        : spatialNodes.find((n) => n.id === activeTopicId);
     if (!nodeData) return;
-    
+
     const yPct = parseFloat(nodeData.y);
     const xPct = parseFloat(nodeData.x);
-    const showAbove = yPct >= 50;
-    const isRight = xPct > 65;
-    const isLeft = xPct < 35;
-    
-    let translateX: string;
-    if (isRight) translateX = '-85%';
-    else if (isLeft) translateX = '-15%';
-    else translateX = '-50%';
-    
-    const top = showAbove ? relTop - 20 : relBottom + 20;
-    const translateY = showAbove ? '-100%' : '0%';
-    
-    popupRef.current.style.left = `${relCenterX}px`;
-    popupRef.current.style.top = `${top}px`;
-    popupRef.current.style.transform = `translateX(${translateX}) translateY(${translateY})`;
-    // Reveal after first position calculation to prevent flash at (0,0)
-    popupRef.current.style.opacity = '1';
-  });
-  
+
+    const relCenterX = targetRect.left - containerRect.left + targetRect.width / 2;
+    const relTop = targetRect.top - containerRect.top;
+    const relBottom = relTop + targetRect.height;
+
+    let rawLeft: number;
+    if (xPct > 65) {
+      rawLeft = relCenterX - popupWidth * 0.85;
+    } else if (xPct < 35) {
+      rawLeft = relCenterX - popupWidth * 0.15;
+    } else {
+      rawLeft = relCenterX - popupWidth / 2;
+    }
+
+    const maxLeft = Math.max(padding, containerRect.width - popupWidth - padding);
+    const clampedLeft = Math.min(Math.max(padding, rawLeft), maxLeft);
+
+    const preferAbove = yPct >= 50;
+    const aboveTop = relTop - popupHeight - 16;
+    const belowTop = relBottom + 16;
+
+    let chosenTop: number;
+    if (preferAbove) {
+      chosenTop = aboveTop >= padding ? aboveTop : belowTop;
+    } else {
+      chosenTop = belowTop + popupHeight <= containerRect.height - padding ? belowTop : aboveTop;
+    }
+
+    const maxTop = Math.max(padding, containerRect.height - popupHeight - padding);
+    const clampedTop = Math.min(Math.max(padding, chosenTop), maxTop);
+
+    popupEl.style.left = `${clampedLeft}px`;
+    popupEl.style.top = `${clampedTop}px`;
+    popupEl.style.opacity = '1';
+  }, [activeTopicId, getConstellation]);
+
+  useLayoutEffect(() => {
+    positionPopup();
+    window.addEventListener('resize', positionPopup, { passive: true });
+    return () => window.removeEventListener('resize', positionPopup);
+  }, [positionPopup]);
+
   if (!activeTopicId) return null;
-  
-  // ── Topic data lookup ──
+
   let label: string;
   let items: string[];
   let desc: string;
-  let accentColor: string;
-  let xPct: number;
+  let hex: string;
   let yPct: number;
-  
+
   if (activeTopicId === 'curiosity') {
     label = 'CURIOSITY';
     items = [];
-    desc = 'The starting point behind my learning and exploration. Questions naturally lead to experiments, systems, understanding, and building.';
-    accentColor = 'white';
-    xPct = 50;
+    desc = 'Questions usually come before projects. One puzzle pulls me toward another until something gets built.';
+    hex = '#38BDF8';
     yPct = 50;
   } else {
-    const node = spatialNodes.find(n => n.id === activeTopicId);
+    const node = spatialNodes.find((n) => n.id === activeTopicId);
     if (!node) return null;
     label = node.label;
     items = node.items;
     desc = node.desc;
-    accentColor = node.color.replace('bg-', '');
-    xPct = parseFloat(node.x);
+    hex = node.hex;
     yPct = parseFloat(node.y);
   }
-  
+
   const showAbove = yPct >= 50;
-  const isRight = xPct > 65;
-  const isLeft = xPct < 35;
-  
-  // Asymmetric corner geometry
-  const cornerRadius = isRight 
-    ? 'rounded-tl-2xl rounded-tr-md rounded-br-3xl rounded-bl-md' 
-    : isLeft 
-      ? 'rounded-tr-2xl rounded-tl-md rounded-bl-3xl rounded-br-md' 
-      : 'rounded-t-xl rounded-b-2xl';
-  
-  const connectorAlign = isRight ? 'right-10' : isLeft ? 'left-10' : 'left-1/2 -translate-x-1/2';
-  
+
   return (
-    <div 
+    <div
       ref={popupRef}
-      className="absolute z-[200] w-80 pointer-events-none"
-      style={{ opacity: 0 }} // Hidden until positioned by useAnimationFrame
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none absolute z-[200] w-80 max-w-[calc(100vw-2rem)]"
+      style={{ opacity: 0 }}
     >
-      <div className="relative w-full flex flex-col">
-        {/* Connector Pip/Line */}
-        <div className={`absolute ${showAbove ? '-bottom-6' : '-top-6'} ${connectorAlign} flex flex-col items-center justify-center`}>
-          {showAbove && <div className={`w-1.5 h-1.5 rounded-full bg-${accentColor}`} />}
-          <div className={`w-[1px] h-6 bg-gradient-to-b ${showAbove ? `from-${accentColor}/50 to-transparent` : `from-transparent to-${accentColor}/50`}`} />
-          {!showAbove && <div className={`w-1.5 h-1.5 rounded-full bg-${accentColor}`} />}
-        </div>
-        
-        {/* Glass Schematic Panel */}
-        <div className={`relative bg-[#050508]/80 backdrop-blur-xl p-6 shadow-2xl border border-white/5 overflow-hidden ${cornerRadius}`}>
-          {/* Semantic Accent Edge */}
-          <div className={`absolute ${showAbove ? 'bottom-0' : 'top-0'} ${isRight ? 'right-0' : isLeft ? 'left-0' : 'left-1/2 -translate-x-1/2'} ${isRight || isLeft ? 'w-1/2' : 'w-1/3'} h-[2px] bg-${accentColor}`} />
-          
-          {/* Tech Grid Background */}
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:12px_12px] opacity-20 pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col gap-4 text-left">
-            <h4 className="text-base font-bold tracking-[0.15em] uppercase text-white leading-tight">
+      <div
+        className="relative overflow-hidden rounded-lg border bg-surface p-6 shadow-[0_24px_60px_rgba(0,0,0,0.78)]"
+        style={{ borderColor: `color-mix(in srgb, ${hex} 38%, rgba(242,239,233,0.14))` }}
+      >
+        <div
+          className={`absolute inset-x-0 ${showAbove ? 'bottom-0' : 'top-0'} h-[2px]`}
+          style={{ backgroundColor: hex }}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-grid-small opacity-25" />
+
+        <div className="relative z-10 flex flex-col gap-3.5 text-left">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-base font-bold uppercase leading-tight tracking-[0.14em] text-text-main">
               {label.replace('\n', ' ')}
             </h4>
-            
-            {items.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {items.map((item) => (
-                  <span key={item} className={`px-2.5 py-1 bg-${accentColor}/10 border border-${accentColor}/20 rounded text-[10px] font-mono text-white/80 tracking-wider uppercase`}>
-                    {item}
-                  </span>
-                ))}
-              </div>
+            {isPinned && (
+              <span className="text-[9px] font-mono uppercase tracking-wider text-text-subtle">
+                Pinned · Esc
+              </span>
             )}
-            
-            <p className="text-[13px] text-white/70 font-light leading-relaxed">
-              {desc}
-            </p>
           </div>
+
+          {items.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {items.map((item) => (
+                <span
+                  key={item}
+                  style={{
+                    borderColor: `color-mix(in srgb, ${hex} 35%, transparent)`,
+                    backgroundColor: `color-mix(in srgb, ${hex} 12%, transparent)`,
+                  }}
+                  className="rounded border px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-text-main/95"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <p className="text-[13px] font-light leading-relaxed text-text-muted">{desc}</p>
         </div>
       </div>
     </div>
   );
 }
 
-// ═══════════════════════════════════════════════════════════════
-// MAIN COMPONENT
-// ═══════════════════════════════════════════════════════════════
-
 export function HowIThink() {
-  // ── Single authoritative active state ──
-  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
-  
-  // ── Hit target refs for popup positioning ──
-  const containerRef = useRef<HTMLDivElement>(null);
-  const constellationRef = useRef<HTMLDivElement>(null);
-  const getConstellation = useCallback(() => constellationRef.current, []);
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const { ref: sectionRef, inView } = useInViewport<HTMLElement>('140px 0px');
+  const [hoveredTopicId, setHoveredTopicId] = useState<string | null>(null);
+  const [pinnedTopicId, setPinnedTopicId] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(true);
 
-  // ── Mouse tracking ──
-  const mouseX = useMotionValue(0.5);
-  const mouseY = useMotionValue(0.5);
-  const springConfig = { damping: 40, stiffness: 120, mass: 0.8 };
-  const smoothMouseX = useSpring(mouseX, springConfig);
-  const smoothMouseY = useSpring(mouseY, springConfig);
+  const activeTopicId = pinnedTopicId ?? hoveredTopicId;
 
-  const rotateX = useTransform(smoothMouseY, [0, 1], [4, -4]);
-  const rotateY = useTransform(smoothMouseX, [0, 1], [-6, 6]);
-  const shiftX = useTransform(smoothMouseX, [0, 1], [-15, 15]);
-  const shiftY = useTransform(smoothMouseY, [0, 1], [-15, 15]);
+  const constellationRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const pointerRef = useRef({ mx: 0, my: 0, rx: 0, ry: 0, sx: 0, sy: 0 });
+  const getConstellation = useCallback(() => constellationRef.current, []);
+
+  const disable3D = isMobile || prefersReducedMotion;
 
   useEffect(() => {
     const checkPointer = () => {
@@ -548,96 +448,142 @@ export function HowIThink() {
     };
     checkPointer();
     window.addEventListener('resize', checkPointer, { passive: true });
-    
     return () => {
       window.removeEventListener('resize', checkPointer);
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
+  useEffect(() => {
+    if (!pinnedTopicId && !hoveredTopicId) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPinnedTopicId(null);
+        setHoveredTopicId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [pinnedTopicId, hoveredTopicId]);
+
+  const flushConstellation = () => {
+    rafRef.current = null;
+    const el = constellationRef.current;
+    if (!el) return;
+    const { mx, my, rx, ry, sx, sy } = pointerRef.current;
+    el.style.setProperty('--mx', mx.toFixed(3));
+    el.style.setProperty('--my', my.toFixed(3));
+    el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+    el.style.setProperty('--sx', `${sx.toFixed(1)}px`);
+    el.style.setProperty('--sy', `${sy.toFixed(1)}px`);
+  };
+
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (isMobile || event.pointerType === 'touch') return;
+    if (disable3D || event.pointerType === 'touch') return;
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-    mouseX.set(Math.max(0, Math.min(1, (event.clientX - left) / width)));
-    mouseY.set(Math.max(0, Math.min(1, (event.clientY - top) / height)));
+    const nx = Math.max(-1, Math.min(1, ((event.clientX - left) / width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((event.clientY - top) / height) * 2 - 1));
+
+    pointerRef.current = {
+      mx: nx,
+      my: ny,
+      rx: -ny * 4.2,
+      ry: nx * 6,
+      sx: nx * 14,
+      sy: ny * 14,
+    };
+
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(flushConstellation);
+    }
   };
 
   const handlePointerLeave = () => {
-    mouseX.set(0.5);
-    mouseY.set(0.5);
+    setHoveredTopicId(null);
+    if (disable3D) return;
+    pointerRef.current = { mx: 0, my: 0, rx: 0, ry: 0, sx: 0, sy: 0 };
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(flushConstellation);
+    }
+  };
+
+  const togglePin = (id: string) => {
+    setPinnedTopicId((prev) => (prev === id ? null : id));
   };
 
   return (
-    <section id="howithink" ref={containerRef} onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave} className="py-32 md:py-48 relative bg-background overflow-hidden perspective-2000">
-      
-      {/* Background decorations */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/[0.02] via-transparent to-transparent opacity-60" />
+    <section
+      id="howithink"
+      ref={sectionRef}
+      data-section-accent="#C084FC"
+      data-in-view={inView ? 'true' : 'false'}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative overflow-x-clip border-t border-[rgba(242,239,233,0.08)] bg-background py-28 perspective-2000 md:py-40"
+    >
+      <div className="pointer-events-none absolute inset-0 z-0">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(192,132,252,0.07),rgba(56,189,248,0.05)_45%,transparent_75%)]" />
         <div className="absolute inset-0 flex items-center justify-center opacity-[0.04]">
-          <div className="w-full h-full bg-grid-small [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)]" />
+          <div className="bg-grid-small h-full w-full [mask-image:radial-gradient(ellipse_at_center,black,transparent_80%)]" />
         </div>
-        <div className="absolute top-[20%] left-[10%] text-[8px] font-mono text-white/10 tracking-[0.3em]">SEC.02 // SPATIAL_MAP</div>
-        <div className="absolute bottom-[20%] right-[10%] text-[8px] font-mono text-white/10 tracking-[0.3em]">SYS.ONLINE // NO_ANOMALY</div>
-        <div className="absolute top-[30%] right-[15%] w-2 h-2 border-t border-r border-white/10" />
-        <div className="absolute bottom-[30%] left-[15%] w-2 h-2 border-b border-l border-white/10" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10 h-full flex flex-col">
-        
-        {/* Section Header */}
+      <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col px-6 md:px-12">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          className="mb-16 md:mb-24 flex flex-col items-center text-center relative z-20"
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.6 }}
+          className="relative z-20 mb-14 flex flex-col items-center text-center md:mb-20"
         >
-          <span className="text-[10px] font-mono text-white/40 tracking-[0.3em] uppercase flex items-center gap-4 mb-6">
-            <span className="w-8 h-[1px] bg-white/20" />
-            HOW I THINK
-            <span className="w-8 h-[1px] bg-white/20" />
+          <span className="mb-6 flex items-center gap-4 text-[10px] font-mono uppercase tracking-[0.28em] text-accent-amethyst">
+            <span className="h-[1px] w-8 bg-gradient-to-r from-transparent to-accent-cyan/70" />
+            02 / MIND
+            <span className="h-[1px] w-8 bg-gradient-to-l from-transparent to-accent-coral/70" />
           </span>
-          <h3 className="text-4xl md:text-5xl font-medium tracking-tight mb-6 max-w-2xl font-display text-white/90">
-            A spatial map of my curiosity.
+          <h3 className="max-w-2xl font-display text-4xl font-semibold tracking-[-0.03em] text-text-main md:text-5xl">
+            How my <span className="text-accent-amethyst">curiosity</span> branches out.
           </h3>
-          <p className="text-base md:text-lg text-text-muted font-light max-w-xl leading-relaxed">
-            Software engineering is just one outlet for my problem-solving. This map explores the mental models, subjects, and systems I naturally gravitate toward when I step away from the IDE.
-          </p>
         </motion.div>
 
-        {/* ═══════════════════════════════════════════════════ */}
-        {/* DESKTOP CONSTELLATION                              */}
-        {/* ═══════════════════════════════════════════════════ */}
-        <div ref={constellationRef} className="relative w-full h-[700px] hidden md:block">
-          
-          {/* ─── LAYER A: VISUAL (pointer-events-none) ────── */}
-          <motion.div 
-            className="absolute inset-0 preserve-3d pointer-events-none will-change-transform"
-            style={{
-              rotateX: isMobile ? 0 : rotateX,
-              rotateY: isMobile ? 0 : rotateY,
-              x: isMobile ? 0 : shiftX,
-              y: isMobile ? 0 : shiftY
-            }}
+        {/* DESKTOP CONSTELLATION */}
+        <div
+          ref={constellationRef}
+          onClick={() => setPinnedTopicId(null)}
+          className="relative hidden h-[700px] w-full md:block"
+        >
+          {/* LAYER A: VISUAL (pointer-events: none) */}
+          <div
+            className="pointer-events-none absolute inset-0 z-10 preserve-3d transition-transform duration-200 ease-out"
+            style={
+              disable3D
+                ? undefined
+                : {
+                    transform:
+                      'translate3d(var(--sx, 0px), var(--sy, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))',
+                  }
+            }
           >
-            {/* SVG Connection Lines */}
-            <div className="absolute inset-0 z-0 preserve-3d">
-              <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="50%" cy="50%" r="18%" stroke="rgba(255,255,255,0.02)" strokeWidth="1" fill="none" />
-                <circle cx="50%" cy="50%" r="35%" stroke="rgba(255,255,255,0.01)" strokeWidth="1" fill="none" strokeDasharray="4 8" />
-                
-                {spatialNodes.map(node => {
+            <div className="preserve-3d absolute inset-0 z-0">
+              <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50%" cy="50%" r="18%" stroke="rgba(56,189,248,0.12)" strokeWidth="1" fill="none" />
+                <circle cx="50%" cy="50%" r="35%" stroke="rgba(251,113,133,0.09)" strokeWidth="1" fill="none" strokeDasharray="4 8" />
+
+                {spatialNodes.map((node) => {
                   const isNodeActive = activeTopicId === node.id;
                   const anyActive = activeTopicId !== null;
-                  const strokeOpacity = anyActive ? (isNodeActive ? 0.6 : 0.05) : 0.15;
-                  
+                  const strokeOpacity = anyActive ? (isNodeActive ? 0.9 : 0.1) : 0.34;
+
                   return (
-                    <motion.line
+                    <line
                       key={`line-${node.id}`}
                       x1="50%"
                       y1="50%"
                       x2={node.x}
                       y2={node.y}
-                      stroke={isNodeActive ? node.colorVar : 'rgba(255,255,255,1)'}
-                      strokeWidth={isNodeActive ? 1.5 : 1}
+                      stroke={node.hex}
+                      strokeWidth={isNodeActive ? 1.85 : 1}
                       strokeDasharray={isNodeActive ? 'none' : '2 6'}
                       className="transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]"
                       style={{ strokeOpacity }}
@@ -647,115 +593,117 @@ export function HowIThink() {
               </svg>
             </div>
 
-            {/* Visual Curiosity Core */}
-            <VisualCuriosityCore 
-              isActive={activeTopicId === 'curiosity'} 
-              isFaded={activeTopicId !== null && activeTopicId !== 'curiosity'} 
+            <VisualCuriosityCore
+              isActive={activeTopicId === 'curiosity'}
+              isFaded={activeTopicId !== null && activeTopicId !== 'curiosity'}
             />
 
-            {/* Visual Topic Nodes */}
             {spatialNodes.map((node, i) => (
-              <VisualNode 
+              <VisualNode
                 key={node.id}
                 node={node}
                 i={i}
                 isActive={activeTopicId === node.id}
                 isFaded={activeTopicId !== null && activeTopicId !== node.id}
-                globalMouseX={smoothMouseX}
-                globalMouseY={smoothMouseY}
+                reduceMotion={prefersReducedMotion}
               />
             ))}
-          </motion.div>
-          
-          {/* ─── LAYER B: INTERACTION (transparent buttons) ── */}
-          <motion.div 
-            className="absolute inset-0 preserve-3d"
-            style={{
-              rotateX: isMobile ? 0 : rotateX,
-              rotateY: isMobile ? 0 : rotateY,
-              x: isMobile ? 0 : shiftX,
-              y: isMobile ? 0 : shiftY,
-              pointerEvents: 'none' // Container blocks nothing; buttons opt-in
-            }}
+          </div>
+
+          {/* LAYER B: INTERACTION (flat Z=0 layer explicitly above Layer A) */}
+          <div
+            className="pointer-events-none absolute inset-0 z-40 transition-transform duration-200 ease-out"
+            style={
+              disable3D
+                ? undefined
+                : {
+                    transform: 'translate3d(var(--sx, 0px), var(--sy, 0px), 0)',
+                  }
+            }
           >
-            {/* Curiosity Core Hit Target */}
-            <motion.button
+            <button
+              type="button"
               data-topic="curiosity"
-              className="absolute top-[50%] left-[50%] w-32 h-32 cursor-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-              style={{ 
-                transform: 'translate(-50%, -50%) translateZ(10px)',
+              data-cursor-color="#38BDF8"
+              className="absolute left-[50%] top-[50%] h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+              style={{
                 background: 'transparent',
                 border: 'none',
                 pointerEvents: 'auto',
-                zIndex: 60
+                zIndex: 40,
               }}
-              onMouseEnter={() => setActiveTopicId('curiosity')}
-              onMouseLeave={() => setActiveTopicId(null)}
-              onFocus={() => setActiveTopicId('curiosity')}
-              onBlur={() => setActiveTopicId(null)}
-              onClick={() => setActiveTopicId('curiosity')}
-              data-cursor="hover"
-              tabIndex={0}
+              onPointerEnter={() => setHoveredTopicId('curiosity')}
+              onMouseEnter={() => setHoveredTopicId('curiosity')}
+              onPointerLeave={() => setHoveredTopicId((prev) => (prev === 'curiosity' ? null : prev))}
+              onMouseLeave={() => setHoveredTopicId((prev) => (prev === 'curiosity' ? null : prev))}
+              onFocus={() => setHoveredTopicId('curiosity')}
+              onBlur={() => setHoveredTopicId((prev) => (prev === 'curiosity' ? null : prev))}
+              onClick={(e) => {
+                e.stopPropagation();
+                togglePin('curiosity');
+              }}
+              aria-pressed={pinnedTopicId === 'curiosity'}
               aria-label="Curiosity Core"
             />
 
-            {/* Topic Hit Targets */}
-            {spatialNodes.map(node => (
+            {spatialNodes.map((node) => (
               <NodeHitTarget
                 key={node.id}
                 node={node}
-                globalMouseX={smoothMouseX}
-                globalMouseY={smoothMouseY}
-                onActivate={() => setActiveTopicId(node.id)}
-                onDeactivate={() => setActiveTopicId(null)}
+                isPinned={pinnedTopicId === node.id}
+                onHover={() => setHoveredTopicId(node.id)}
+                onLeave={() => setHoveredTopicId((prev) => (prev === node.id ? null : prev))}
+                onTogglePin={() => togglePin(node.id)}
+                reduceMotion={prefersReducedMotion}
               />
             ))}
-          </motion.div>
-          
-          {/* ─── LAYER C: POPUP (flat 2D, outside 3D tree) ── */}
+          </div>
+
+          {/* LAYER C: CLAMPED POPUP */}
           {activeTopicId && (
             <PopupLayer
               activeTopicId={activeTopicId}
+              isPinned={pinnedTopicId === activeTopicId}
               getConstellation={getConstellation}
             />
           )}
-          
         </div>
 
-        {/* ═══════════════════════════════════════════════════ */}
-        {/* MOBILE VERTICAL TREE                               */}
-        {/* ═══════════════════════════════════════════════════ */}
-        <div className="flex flex-col md:hidden mt-8 relative z-20">
-          <div className="absolute left-6 top-0 bottom-0 w-[1px] bg-gradient-to-b from-white/20 via-white/10 to-transparent" />
-          
+        {/* MOBILE VERTICAL TREE */}
+        <div className="relative z-20 mt-8 flex flex-col md:hidden">
+          <div className="absolute bottom-0 left-6 top-0 w-[1px] bg-gradient-to-b from-accent-cyan/50 via-accent-amethyst/40 to-accent-tangerine/30" />
+
           {spatialNodes.map((node, i) => (
-            <motion.div 
+            <motion.div
               key={node.id}
-              initial={{ opacity: 0, x: -20 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, x: -16 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="flex items-start gap-6 relative mb-12 last:mb-0 group"
+              viewport={{ once: true, margin: '-50px' }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.45, delay: prefersReducedMotion ? 0 : i * 0.06 }}
+              className="group relative mb-10 flex items-start gap-6 last:mb-0"
             >
-              <div className="w-3 h-3 rounded-full border-2 border-[#030305] bg-white/30 mt-2 relative z-10 shadow-[0_0_10px_rgba(255,255,255,0.1)] group-hover:bg-white transition-colors" />
-              
-              <div className="flex-1 flex flex-col gap-4 bg-[#0a0a0f] border border-white/5 p-6 rounded-xl relative overflow-hidden transition-all duration-150 group-hover:border-white/10 group-hover:bg-[#111118]">
-                <div className={`absolute -right-10 -top-10 w-32 h-32 ${node.color} opacity-[0.05] blur-2xl rounded-full transition-opacity group-hover:opacity-[0.15]`} />
-                
+              <div
+                className="relative z-10 mt-2 h-2.5 w-2.5 rounded-full border border-background"
+                style={{ backgroundColor: node.hex, boxShadow: `0 0 10px ${node.hex}` }}
+              />
+
+              <div className="relative flex flex-1 flex-col gap-3 border-l pl-5" style={{ borderColor: `color-mix(in srgb, ${node.hex} 35%, transparent)` }}>
                 <div>
-                  <span className={`mb-2 block text-[9px] font-mono tracking-[0.2em] ${nodeTextColors[node.color]}`}>ID_{i + 1}</span>
-                  <h4 className="text-sm font-medium text-white tracking-[0.1em] uppercase whitespace-pre-line leading-tight">
+                  <span style={{ color: node.hex }} className="mb-1 block text-[9px] font-mono tracking-[0.2em]">0{i + 1}</span>
+                  <h4 className="whitespace-pre-line text-sm font-medium uppercase leading-tight tracking-[0.1em] text-text-main">
                     {node.label.replace('\n', ' ')}
                   </h4>
                 </div>
-                
-                <p className="text-[13px] text-white/90 font-light leading-relaxed">
-                  {node.desc}
-                </p>
-                
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {node.items.map(item => (
-                    <span key={item} className="px-3 py-1.5 bg-white/5 border border-white/5 rounded-sm text-[9px] font-mono text-white/70 tracking-wider uppercase">
+
+                <p className="text-[13px] font-light leading-relaxed text-text-muted">{node.desc}</p>
+
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {node.items.map((item) => (
+                    <span
+                      key={item}
+                      style={{ borderColor: `color-mix(in srgb, ${node.hex} 26%, rgba(242,239,233,0.08))` }}
+                      className="border bg-surface px-2.5 py-1 text-[9px] font-mono uppercase tracking-wider text-text-muted"
+                    >
                       {item}
                     </span>
                   ))}
@@ -764,7 +712,6 @@ export function HowIThink() {
             </motion.div>
           ))}
         </div>
-
       </div>
     </section>
   );

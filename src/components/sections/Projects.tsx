@@ -1,145 +1,387 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import type { CSSProperties, PointerEvent } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { projects } from '../../data/projects';
-import type { Project } from '../../data/projects';
-import { FiArrowUpRight, FiX, FiGithub, FiArrowRight, FiGlobe, FiServer, FiDatabase } from 'react-icons/fi';
+import type { ArchitectureLayerNode, Project } from '../../data/projects';
+import { useInViewport } from '../../hooks/useInViewport';
+import {
+  FiArrowUpRight,
+  FiX,
+  FiGithub,
+  FiCpu,
+  FiShield,
+  FiTag,
+  FiCheck,
+  FiTerminal,
+} from 'react-icons/fi';
 import { Magnetic } from '../ui/Magnetic';
 import { TechnologyMark } from '../ui/TechnologyMark';
 
-function ArchitectureOverview() {
-  const stages = [
-    { icon: FiGlobe, label: 'Frontend', detail: 'React', tone: 'text-accent-cyan' },
-    { icon: FiServer, label: 'Services', detail: 'Spring Boot · FastAPI', tone: 'text-accent-violet' },
-    { icon: FiDatabase, label: 'Database', detail: 'MongoDB', tone: 'text-accent-cyan' },
-  ];
+const auraThemes = {
+  'amber-indigo': {
+    sectionAccent: '#F59E0B',
+    indexColor: 'text-accent-amber',
+    tickColor: 'bg-accent-amber',
+    accentText: 'text-accent-amber',
+    primaryBtn:
+      'border-accent-amber/45 bg-accent-amber/12 text-text-main hover:border-accent-amber/85 hover:bg-accent-amber/20',
+    modalEdge: 'from-accent-violet via-accent-amber to-[#F43F5E]',
+    layerTones: {
+      top: {
+        stepColor: 'text-accent-amethyst',
+        dot: 'bg-accent-violet',
+        border: 'rgba(168, 85, 247, 0.36)',
+        activeBorder: 'rgba(168, 85, 247, 0.85)',
+        rim: 'rgba(168, 85, 247, 0.35)',
+        bg: '#0C0E14',
+      },
+      core: {
+        stepColor: 'text-accent-amber',
+        dot: 'bg-accent-amber',
+        border: 'rgba(245, 158, 11, 0.38)',
+        activeBorder: 'rgba(245, 158, 11, 0.88)',
+        rim: 'rgba(245, 158, 11, 0.36)',
+        bg: '#0D0F15',
+      },
+      base: {
+        stepColor: 'text-accent-coral',
+        dot: 'bg-[#F43F5E]',
+        border: 'rgba(244, 63, 94, 0.34)',
+        activeBorder: 'rgba(244, 63, 94, 0.84)',
+        rim: 'rgba(244, 63, 94, 0.34)',
+        bg: '#0B0D13',
+      },
+    },
+  },
+  'cobalt-emerald': {
+    sectionAccent: '#10B981',
+    indexColor: 'text-accent-cyan',
+    tickColor: 'bg-accent-green',
+    accentText: 'text-accent-cyan',
+    primaryBtn:
+      'border-accent-green/45 bg-accent-green/12 text-text-main hover:border-accent-green/85 hover:bg-accent-green/20',
+    modalEdge: 'from-[#06B6D4] via-accent-cobalt to-accent-green',
+    layerTones: {
+      top: {
+        stepColor: 'text-accent-cyan',
+        dot: 'bg-[#06B6D4]',
+        border: 'rgba(6, 182, 212, 0.36)',
+        activeBorder: 'rgba(6, 182, 212, 0.85)',
+        rim: 'rgba(6, 182, 212, 0.35)',
+        bg: '#0B0E14',
+      },
+      core: {
+        stepColor: 'text-accent-cobalt',
+        dot: 'bg-accent-cobalt',
+        border: 'rgba(59, 130, 246, 0.36)',
+        activeBorder: 'rgba(59, 130, 246, 0.85)',
+        rim: 'rgba(59, 130, 246, 0.35)',
+        bg: '#0C0F16',
+      },
+      base: {
+        stepColor: 'text-accent-green',
+        dot: 'bg-accent-green',
+        border: 'rgba(16, 185, 129, 0.36)',
+        activeBorder: 'rgba(16, 185, 129, 0.85)',
+        rim: 'rgba(16, 185, 129, 0.35)',
+        bg: '#0A0F13',
+      },
+    },
+  },
+} as const;
+
+function FloatingArchitectureSculpture({
+  project,
+  reduceMotion,
+}: {
+  project: Project;
+  reduceMotion: boolean;
+}) {
+  const theme = auraThemes[project.aura];
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const restY = project.indexLabel === '01' ? -13 : 13;
+  const orbitRef = useRef({ srx: 14, sry: restY });
+  const [hoveredLayer, setHoveredLayer] = useState<ArchitectureLayerNode['id'] | null>(null);
+
+  useEffect(() => () => {
+    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const flushOrbit = () => {
+    rafRef.current = null;
+    const el = stageRef.current;
+    if (!el) return;
+    const { srx, sry } = orbitRef.current;
+    el.style.setProperty('--srx', `${srx.toFixed(2)}deg`);
+    el.style.setProperty('--sry', `${sry.toFixed(2)}deg`);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || event.pointerType === 'touch') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+
+    orbitRef.current = {
+      srx: 14 - ny * 7.5,
+      sry: restY + nx * 10,
+    };
+
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(flushOrbit);
+    }
+  };
+
+  const handlePointerLeave = () => {
+    setHoveredLayer(null);
+    if (reduceMotion) return;
+    orbitRef.current = { srx: 14, sry: restY };
+    if (rafRef.current === null) {
+      rafRef.current = window.requestAnimationFrame(flushOrbit);
+    }
+  };
 
   return (
-    <div role="img" aria-label="Architecture overview, not an application screenshot: React frontend, Spring Boot and FastAPI services, and MongoDB database." className="project-architecture relative overflow-hidden rounded-2xl border border-white/[0.09] p-5 sm:p-7 md:p-8">
-      <div className="relative z-10 flex items-center justify-between gap-3">
-        <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-white/45">Architecture overview</span>
-        <span className="rounded-full border border-white/10 px-2.5 py-1 text-[8px] font-mono uppercase tracking-wider text-white/40">Documented stack</span>
-      </div>
-      <div className="relative z-10 mt-8 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 sm:mt-12 sm:gap-3">
-        {stages.map(({ icon: Icon, label, detail, tone }, index) => (
-          <div key={label} className="contents">
-            <div className="min-w-0">
-              <Icon aria-hidden="true" className={`mb-3 h-5 w-5 sm:h-6 sm:w-6 ${tone}`} />
-              <p className="text-[8px] font-mono uppercase tracking-[0.14em] text-white/40 sm:text-[9px]">{label}</p>
-              <p className="mt-1 break-words text-[11px] font-medium text-white/85 sm:text-sm">{detail}</p>
+    <div
+      ref={stageRef}
+      role="img"
+      aria-label={`${project.title} ${project.architectureCaption}: ${project.layers
+        .map((layer) => `${layer.slabTitle} (${layer.slabSpec})`)
+        .join('; ')}.`}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      style={{ '--srx': '14deg', '--sry': `${restY}deg` } as CSSProperties}
+      className="sculpture-3d-viewport relative py-6 sm:py-8"
+    >
+      {/* Crisp 3-Layer Obsidian 3D Slabs */}
+      <div className="sculpture-3d-stack relative mx-auto flex max-w-lg flex-col gap-5 py-4">
+        {project.layers.map((layer) => {
+          const tone = theme.layerTones[layer.id];
+          const isHighlighted = hoveredLayer === layer.id;
+          const isDimmed = hoveredLayer !== null && hoveredLayer !== layer.id;
+          const zLift = reduceMotion ? 0 : layer.zDepth + (isHighlighted ? 14 : 0);
+
+          return (
+            <div
+              key={layer.id}
+              data-cursor-interactive
+              onMouseEnter={() => setHoveredLayer(layer.id)}
+              onMouseLeave={() => setHoveredLayer(null)}
+              style={{
+                transform: reduceMotion ? undefined : `translateZ(${zLift}px)`,
+                opacity: isDimmed ? 0.65 : 1,
+                borderColor: isHighlighted ? tone.activeBorder : tone.border,
+                backgroundColor: tone.bg,
+                boxShadow: isHighlighted
+                  ? `inset 0 1px 0 ${tone.rim}, 0 16px 32px rgba(0, 0, 0, 0.6)`
+                  : `inset 0 1px 0 ${tone.rim}, 0 10px 24px rgba(0, 0, 0, 0.42)`,
+              }}
+              className="sculpture-plane relative z-20 overflow-hidden rounded-lg border px-6 py-4 sm:px-7 sm:py-5"
+            >
+              <div className="relative z-10 flex items-center justify-between gap-4">
+                <div className="flex items-baseline gap-3">
+                  <span className={`font-mono text-[10px] tracking-[0.2em] ${tone.stepColor}`}>{layer.step}</span>
+                  <span className="font-display text-sm font-semibold tracking-tight text-text-main sm:text-base">
+                    {layer.slabTitle}
+                  </span>
+                </div>
+                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${tone.dot}`} />
+              </div>
+
+              <p className="relative z-10 mt-1.5 pl-7 font-mono text-[11px] text-text-muted sm:text-xs">
+                {layer.slabSpec}
+              </p>
             </div>
-            {index < stages.length - 1 && <FiArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-white/25 sm:h-4 sm:w-4" />}
-          </div>
-        ))}
+          );
+        })}
       </div>
-      <div aria-hidden="true" className="project-architecture-orbit absolute -right-24 -top-32 h-80 w-80 rounded-full" />
-      <p className="relative z-10 mt-8 border-t border-white/[0.08] pt-3 text-[8px] font-mono uppercase tracking-[0.12em] text-white/35 sm:mt-10">A visual summary of the documented stack · Not an application screenshot</p>
+
+      <p className="relative z-20 mt-4 text-center text-[9px] font-mono uppercase tracking-[0.16em] text-text-subtle">
+        {project.architectureCaption}
+      </p>
     </div>
   );
 }
 
-function FeaturedCard({ project, onClick }: { project: Project; onClick: () => void }) {
+function ProjectExhibitionSpread({
+  project,
+  reversed,
+  onClick,
+  reduceMotion,
+}: {
+  project: Project;
+  reversed: boolean;
+  onClick: () => void;
+  reduceMotion: boolean;
+}) {
+  const theme = auraThemes[project.aura];
+
+  const editorialColumn = (
+    <div className="min-w-0">
+      <div className="mb-4 flex flex-wrap items-center gap-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-text-muted">
+        <span className={theme.indexColor}>{project.indexLabel}</span>
+        <span className="text-text-subtle">·</span>
+        <span className="text-text-main/90">{project.version}</span>
+        <span className="text-text-subtle">·</span>
+        <span>{project.domainLabel}</span>
+      </div>
+
+      <h3 className="font-display text-4xl font-semibold tracking-[-0.03em] text-text-main sm:text-5xl md:text-6xl">
+        {project.title}
+      </h3>
+
+      <p className="mt-4 max-w-xl text-sm font-light leading-7 text-text-muted sm:text-[15px] sm:leading-7">
+        {project.summary}
+      </p>
+
+      {/* 3 crisp single-line verified highlights */}
+      <ul className="mt-6 space-y-2.5 border-l border-[rgba(242,239,233,0.12)] pl-4 text-xs leading-relaxed text-text-main/85 sm:text-[13px]">
+        {project.cardHighlights.map((item) => (
+          <li key={item} className="flex items-start gap-2.5">
+            <span aria-hidden="true" className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${theme.tickColor}`} />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+
+      {/* Compact readable tech pills (icon + short name) */}
+      <div className="mt-6 flex flex-wrap items-center gap-2" aria-label="Core technologies">
+        {project.primaryTech.map((tech) => (
+          <span
+            key={tech}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(242,239,233,0.1)] bg-surface px-2.5 py-1 text-[10px] font-mono text-text-main/85"
+          >
+            <TechnologyMark name={tech} className="h-3.5 w-3.5 shrink-0" />
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      {/* Clean action row */}
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={onClick}
+          data-cursor-label="Case study"
+          className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-[11px] font-mono uppercase tracking-[0.14em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/70 ${theme.primaryBtn}`}
+        >
+          Case study &amp; architecture <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+        </button>
+        <a
+          href={project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor-label="GitHub ↗"
+          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 px-2 py-2 text-[11px] font-mono uppercase tracking-[0.14em] text-text-muted transition hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/70"
+        >
+          <FiGithub aria-hidden="true" className="h-3.5 w-3.5" /> GitHub <FiArrowUpRight aria-hidden="true" className="h-3 w-3" />
+        </a>
+        {project.releaseUrl && (
+          <a
+            href={project.releaseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 px-2 py-2 text-[11px] font-mono uppercase tracking-[0.14em] text-accent-green/90 transition hover:text-accent-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-green/70"
+          >
+            <FiTag aria-hidden="true" className="h-3.5 w-3.5" /> Release {project.version} <FiArrowUpRight aria-hidden="true" className="h-3 w-3" />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+
+  const sculptureColumn = (
+    <FloatingArchitectureSculpture project={project} reduceMotion={reduceMotion} />
+  );
+
   return (
     <motion.article
-      initial={{ opacity: 0, y: 20 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className="project-showcase group relative overflow-hidden rounded-2xl border border-white/[0.09] bg-surface-elevated/30 p-5 shadow-2xl backdrop-blur-sm sm:p-7 md:p-9"
+      transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
+      data-section-accent={theme.sectionAccent}
+      className="border-t border-[rgba(242,239,233,0.09)] py-16 first:border-t-0 first:pt-4 md:py-24"
     >
-      <div aria-hidden="true" className="project-showcase-glow absolute -left-32 -top-40 h-80 w-80 rounded-full" />
-      <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[0.86fr_1.14fr] lg:gap-12">
-        <div className="min-w-0">
-          <div className="mb-5 flex items-center gap-3 text-[9px] font-mono uppercase tracking-[0.2em] text-accent-cyan/85">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-cyan shadow-[0_0_10px_rgba(34,211,238,.7)]" />
-            Featured project
-          </div>
-          <h3 className="font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl md:text-6xl">{project.title}<span className="text-accent-cyan">.</span></h3>
-          <p className="mt-3 text-sm font-medium text-white/55 sm:text-base">{project.subtitle}</p>
-          <p className="mt-5 max-w-xl text-sm font-light leading-7 text-white/65 sm:text-base sm:leading-8">{project.description}</p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3" aria-label="Project technologies">
-            {project.tech.map(tech => (
-              <span key={tech} className="inline-flex items-center gap-2 text-[10px] font-mono text-white/60 sm:text-[11px]">
-                <TechnologyMark name={tech} className="h-[18px] w-[18px] shrink-0" />{tech}
-              </span>
-            ))}
-          </div>
-
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <button type="button" onClick={onClick} className="inline-flex min-h-10 items-center gap-2 text-[10px] font-mono uppercase tracking-[0.13em] text-white/65 transition hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background">
-              Project notes <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </button>
-            <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 text-[10px] font-mono uppercase tracking-[0.13em] text-white/45 transition hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 focus-visible:ring-offset-4 focus-visible:ring-offset-background">
-              <FiGithub aria-hidden="true" className="h-3.5 w-3.5" /> Repository
-            </a>
-          </div>
-        </div>
-
-        <ArchitectureOverview />
+      <div
+        className={`grid items-center gap-12 lg:gap-16 ${
+          reversed ? 'lg:grid-cols-[1.06fr_0.94fr]' : 'lg:grid-cols-[0.94fr_1.06fr]'
+        }`}
+      >
+        {reversed ? (
+          <>
+            <div className="order-2 lg:order-1">{sculptureColumn}</div>
+            <div className="order-1 lg:order-2">{editorialColumn}</div>
+          </>
+        ) : (
+          <>
+            {editorialColumn}
+            {sculptureColumn}
+          </>
+        )}
       </div>
     </motion.article>
   );
 }
 
 export function Projects() {
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const { ref: sectionRef, inView } = useInViewport<HTMLElement>('160px 0px');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const closeCaseStudy = useCallback(() => setSelectedProject(null), []);
 
   return (
-    <section id="projects" className="portfolio-section relative overflow-hidden border-y border-white/[0.04] bg-background py-24 md:py-32">
-      
-      {/* Subtle Ambient Lighting */}
-      <div className="absolute inset-0 pointer-events-none" style={{ transform: 'translateZ(-500px)' }}>
-        <div className="absolute top-0 right-[10%] w-[800px] h-[800px] bg-[radial-gradient(circle_at_center,_var(--color-accent-blue),_transparent)] opacity-[0.03] blur-[120px]" />
-      </div>
-      
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        
+    <section
+      id="projects"
+      ref={sectionRef}
+      data-in-view={inView ? 'true' : 'false'}
+      className="portfolio-section relative overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background py-24 md:py-32"
+    >
+      <div className="relative z-10 mx-auto max-w-6xl px-6 md:px-12 lg:px-36 xl:px-20 2xl:px-12">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          className="mb-14 sm:mb-16"
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.6 }}
+          className="mb-12 sm:mb-16"
         >
-          <div className="flex items-center gap-4 mb-8">
-            <span className="w-8 h-[1px] bg-accent-blue/50" />
-            <span className="text-[10px] font-mono text-accent-blue tracking-widest uppercase">
-              04 / WORK
-            </span>
+          <div className="mb-6 flex items-center gap-4">
+            <span className="h-[1px] w-10 bg-[rgba(242,239,233,0.18)]" />
+            <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-accent-cyan">03 / WORK</span>
           </div>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-5xl">Selected work.</h2>
+          <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-text-main sm:text-4xl md:text-5xl">
+            Selected <span className="text-accent-amber">work</span>.
+          </h2>
         </motion.div>
 
-        <div className="flex flex-col gap-12">
-          
-          <div className="relative z-20 flex flex-col gap-5">
-            {projects.map(project => (
-              <FeaturedCard
-                key={project.id}
-                project={project}
-                onClick={() => setSelectedProject(project)}
-              />
-            ))}
-          </div>
-          
+        <div className="relative z-20 flex flex-col">
+          {projects.map((project, index) => (
+            <ProjectExhibitionSpread
+              key={project.id}
+              project={project}
+              reversed={index % 2 === 1}
+              onClick={() => setSelectedProject(project)}
+              reduceMotion={prefersReducedMotion}
+            />
+          ))}
         </div>
       </div>
 
       <AnimatePresence>
-        {selectedProject && (
-          <CaseStudyModal 
-            project={selectedProject} 
-            onClose={closeCaseStudy}
-          />
-        )}
+        {selectedProject && <CaseStudyModal project={selectedProject} onClose={closeCaseStudy} />}
       </AnimatePresence>
     </section>
   );
 }
 
+type ModalTab = 'overview' | 'architecture' | 'verification';
+
 function CaseStudyModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [activeTab, setActiveTab] = useState<ModalTab>('overview');
+  const theme = auraThemes[project.aura];
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -155,9 +397,11 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
       }
 
       if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ));
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
       if (focusable.length === 0) return;
 
       const first = focusable[0];
@@ -179,16 +423,21 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
     };
   }, [onClose]);
 
+  const tabs: { id: ModalTab; label: string }[] = [
+    { id: 'overview', label: 'Notes & Highlights' },
+    { id: 'architecture', label: 'Architecture' },
+    { id: 'verification', label: 'Verification' },
+  ];
+
   return (
     <motion.div
-      initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-      animate={{ opacity: 1, backdropFilter: "blur(20px)" }}
-      exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
       role="presentation"
       data-lenis-prevent
-      className="fixed inset-0 z-[100] flex items-center justify-center overscroll-none bg-background/80 p-3 backdrop-blur-lg sm:p-5 md:p-10"
+      className="fixed inset-0 z-[100] flex items-center justify-center overscroll-none bg-[#07080B]/88 p-3 backdrop-blur-md sm:p-5 md:p-10"
       onClick={onClose}
-      data-cursor="hover"
     >
       <motion.div
         ref={dialogRef}
@@ -196,115 +445,212 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
         aria-modal="true"
         aria-labelledby="case-study-title"
         tabIndex={-1}
-        initial={{ y: 40, opacity: 0, scale: 0.95 }}
+        initial={{ y: 28, opacity: 0, scale: 0.97 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
-        exit={{ y: 40, opacity: 0, scale: 0.95 }}
-        transition={{ duration: 0.5, type: "spring", damping: 25, stiffness: 200 }}
-        className="relative flex h-[min(88svh,900px)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-surface-elevated/95 shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/40 sm:rounded-3xl"
-        onClick={e => e.stopPropagation()}
-        data-cursor="default"
+        exit={{ y: 28, opacity: 0, scale: 0.97 }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+        className="relative flex h-[min(88svh,880px)] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[rgba(242,239,233,0.14)] bg-surface shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60"
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Subtle grid bg for modal */}
-        <div className="absolute inset-0 bg-grid-small opacity-20 pointer-events-none" />
+        <div className={`h-[2px] w-full shrink-0 bg-gradient-to-r ${theme.modalEdge}`} />
 
         <button
           type="button"
           ref={closeButtonRef}
           onClick={onClose}
           aria-label="Close Case Study"
-          className="absolute top-6 right-6 w-12 h-12 flex items-center justify-center bg-white/5 hover:bg-white/10 rounded-full text-white/50 hover:text-white transition-colors z-20 cursor-none border border-white/5 focus:outline-none focus:ring-2 focus:ring-white/50"
-          data-cursor="hover"
+          className="absolute right-5 top-5 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[rgba(242,239,233,0.14)] bg-background/80 text-text-muted transition-colors hover:border-[rgba(242,239,233,0.3)] hover:text-text-main focus:outline-none focus:ring-2 focus:ring-accent-cyan/60 sm:right-6 sm:top-6 sm:h-11 sm:w-11"
         >
-          <FiX className="w-5 h-5" />
+          <FiX className="h-5 w-5" />
         </button>
-        
-        <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-5 py-16 sm:px-10 md:px-20 md:py-24 custom-scrollbar relative z-10">
-          <div className="mb-16 max-w-3xl">
-            <span className="text-[10px] font-mono text-accent-blue tracking-widest uppercase mb-6 block">
-              SYSTEM PROFILE // {project.id}
-            </span>
-            <h2 id="case-study-title" className="text-4xl md:text-6xl font-bold tracking-tight mb-8 text-white font-display leading-[1.1]">{project.title}</h2>
-            <p className="text-xl md:text-2xl text-white/60 font-light leading-relaxed">{project.description}</p>
+
+        <div
+          data-lenis-prevent
+          tabIndex={0}
+          aria-label={`${project.title} case study content`}
+          className="custom-scrollbar relative z-10 min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-5 py-12 focus:outline-none sm:px-10 md:px-14 md:py-16"
+        >
+          <div className="mb-8 max-w-3xl pr-12">
+            <div className="mb-4 flex flex-wrap items-center gap-3 text-[10px] font-mono uppercase tracking-[0.2em]">
+              <span className={theme.accentText}>Case study · {project.indexLabel}</span>
+              <span className="text-text-subtle">/</span>
+              <span className="text-text-muted">{project.version}</span>
+            </div>
+            <h2
+              id="case-study-title"
+              className="mb-3 font-display text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-text-main md:text-6xl"
+            >
+              {project.title}
+            </h2>
+            <p className="mb-4 text-sm font-medium text-text-muted">{project.subtitle}</p>
+            <p className="text-base font-light leading-relaxed text-text-main/85 md:text-lg">{project.caseStudy.overview}</p>
           </div>
-          
-          <div className="flex flex-wrap gap-3 mb-24 pb-12 border-b border-white/5">
-            {project.tech.map(t => (
-              <span key={t} className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full text-[10px] font-mono text-white/70 tracking-widest uppercase">
-                <TechnologyMark name={t} className="h-4 w-4" />
+
+          <div className="mb-8 flex flex-wrap gap-x-4 gap-y-2 border-y border-[rgba(242,239,233,0.09)] py-4">
+            {project.tech.map((t) => (
+              <span
+                key={t}
+                className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-text-muted"
+              >
+                <TechnologyMark name={t} className="h-3.5 w-3.5" />
                 {t}
               </span>
             ))}
           </div>
-          
-          {project.caseStudy ? (
-            <div className="space-y-20">
-              <div className="grid md:grid-cols-2 gap-20">
-                <div className="flex flex-col gap-6">
-                  <h3 className="text-[10px] font-mono text-accent-cyan tracking-widest uppercase border-b border-white/5 pb-4">
-                    Architecture Objective
-                  </h3>
-                  <p className="text-base text-white/70 leading-relaxed font-light">{project.caseStudy.architecture}</p>
-                </div>
-                <div className="flex flex-col gap-6">
-                  <h3 className="text-[10px] font-mono text-accent-violet tracking-widest uppercase border-b border-white/5 pb-4">
-                    State & Progress
-                  </h3>
-                  <p className="text-base text-white/70 leading-relaxed font-light">{project.caseStudy.state}</p>
-                </div>
-              </div>
-              
-              <div className="flex flex-col gap-6 max-w-3xl">
-                <h3 className="text-[10px] font-mono text-accent-amber tracking-widest uppercase border-b border-white/5 pb-4">
-                  Engineering Insight
-                </h3>
-                <p className="text-base text-white/70 leading-relaxed font-light">{project.caseStudy.learning}</p>
-              </div>
-              
-              {project.github && (
-                <div className="pt-16 mt-8">
-                  <Magnetic intensity={0.2}>
-                    <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-4 px-8 py-4 bg-white text-black rounded-full text-[11px] uppercase tracking-widest font-mono hover:scale-[1.02] transition-transform cursor-none" data-cursor="hover">
-                      Access Source Code <FiArrowUpRight className="w-4 h-4" />
-                    </a>
-                  </Magnetic>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-20">
-              <div className="grid md:grid-cols-2 gap-20">
-                <div className="flex flex-col gap-6">
-                  <h3 className="text-[10px] font-mono text-white/40 tracking-widest uppercase border-b border-white/5 pb-4">
-                    What It Does
-                  </h3>
-                  <p className="text-base text-white/70 leading-relaxed font-light">{project.what_it_does}</p>
-                </div>
-                <div className="flex flex-col gap-6">
-                  <h3 className="text-[10px] font-mono text-white/40 tracking-widest uppercase border-b border-white/5 pb-4">
-                    Why I Built It
-                  </h3>
-                  <p className="text-base text-white/70 leading-relaxed font-light">{project.why_i_built_it}</p>
-                </div>
-              </div>
 
-              <div className="flex flex-col gap-6 max-w-3xl">
-                <h3 className="text-[10px] font-mono text-accent-amber tracking-widest uppercase border-b border-white/5 pb-4">
-                  What I Learned
+          {/* Section Tabs */}
+          <div role="tablist" aria-label="Case study sections" className="mb-8 flex flex-wrap gap-6 border-b border-[rgba(242,239,233,0.09)]">
+            {tabs.map((tab, tabIdx) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`case-study-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={`case-study-panel-${tab.id}`}
+                  onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                    e.preventDefault();
+                    const dir = e.key === 'ArrowRight' ? 1 : -1;
+                    const nextTab = tabs[(tabIdx + dir + tabs.length) % tabs.length];
+                    setActiveTab(nextTab.id);
+                    document.getElementById(`case-study-tab-${nextTab.id}`)?.focus();
+                  }}
+                  className={`cursor-pointer border-b-2 pb-3 text-[11px] font-mono uppercase tracking-[0.14em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 ${
+                    selected
+                      ? 'border-accent-cyan text-text-main'
+                      : 'border-transparent text-text-muted hover:text-text-main'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeTab === 'overview' && (
+            <div
+              id="case-study-panel-overview"
+              role="tabpanel"
+              aria-labelledby="case-study-tab-overview"
+              className="space-y-8"
+            >
+              <div>
+                <h3 className={`mb-4 text-[10px] font-mono uppercase tracking-widest ${theme.accentText}`}>
+                  Verified capabilities
                 </h3>
-                <p className="text-base text-white/70 leading-relaxed font-light">{project.what_i_learned}</p>
+                <ul className="space-y-3">
+                  {project.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 border-l border-[rgba(242,239,233,0.12)] pl-4 text-sm font-light leading-relaxed text-text-main/85"
+                    >
+                      <FiCheck aria-hidden="true" className={`mt-1 h-3.5 w-3.5 shrink-0 ${theme.accentText}`} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              
-              {project.github && (
-               <div className="pt-16 mt-8">
-                 <Magnetic intensity={0.2}>
-                   <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-4 px-8 py-4 bg-white text-black rounded-full text-[11px] uppercase tracking-widest font-mono hover:scale-[1.02] transition-transform cursor-none" data-cursor="hover">
-                     Access Source Code <FiArrowUpRight className="w-4 h-4" />
-                   </a>
-                 </Magnetic>
-               </div>
-              )}
+              <div className="border-t border-[rgba(242,239,233,0.09)] pt-6">
+                <h3 className="mb-2 text-[10px] font-mono uppercase tracking-widest text-text-subtle">Design direction</h3>
+                <p className="text-sm font-light leading-relaxed text-text-muted">{project.caseStudy.direction}</p>
+              </div>
             </div>
           )}
+
+          {activeTab === 'architecture' && (
+            <div
+              id="case-study-panel-architecture"
+              role="tabpanel"
+              aria-labelledby="case-study-tab-architecture"
+              className="space-y-8"
+            >
+              <div>
+                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-accent-cyan">
+                  <FiCpu aria-hidden="true" className="h-3.5 w-3.5" /> Architecture flow
+                </h3>
+                <p className="text-sm font-light leading-relaxed text-text-main/85">{project.caseStudy.architecture}</p>
+              </div>
+
+              <div className="grid gap-6 border-t border-[rgba(242,239,233,0.09)] pt-6 md:grid-cols-3">
+                {project.layers.map((layer) => {
+                  const tone = theme.layerTones[layer.id];
+                  return (
+                    <div key={layer.id} className="border-l border-[rgba(242,239,233,0.12)] pl-4">
+                      <span className={`block text-[9px] font-mono uppercase tracking-[0.16em] ${tone.stepColor}`}>
+                        {layer.planeLabel}
+                      </span>
+                      <h4 className="mt-2 text-sm font-semibold text-text-main">{layer.title}</h4>
+                      <p className="mt-1 text-xs text-text-muted">{layer.subtitle}</p>
+                      <ul className="mt-3 space-y-1">
+                        {layer.items.map((item) => (
+                          <li key={item} className="text-[11px] font-mono text-text-muted">
+                            · {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[9px] font-mono uppercase tracking-[0.14em] text-text-subtle">
+                {project.architectureCaption}
+              </p>
+            </div>
+          )}
+
+          {activeTab === 'verification' && (
+            <div
+              id="case-study-panel-verification"
+              role="tabpanel"
+              aria-labelledby="case-study-tab-verification"
+              className="grid gap-8 md:grid-cols-2"
+            >
+              <div className="border-l border-[rgba(242,239,233,0.12)] pl-5">
+                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-accent-cyan">
+                  <FiTerminal aria-hidden="true" className="h-3.5 w-3.5" /> Release &amp; test state
+                </h3>
+                <p className="text-sm font-light leading-relaxed text-text-main/85">{project.caseStudy.state}</p>
+              </div>
+              <div className="border-l border-[rgba(242,239,233,0.12)] pl-5">
+                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-accent-amber">
+                  <FiShield aria-hidden="true" className="h-3.5 w-3.5" /> What I learned
+                </h3>
+                <p className="text-sm font-light leading-relaxed text-text-main/85">{project.caseStudy.learning}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-10 flex flex-wrap items-center gap-6 border-t border-[rgba(242,239,233,0.09)] pt-8">
+            {project.github && (
+              <Magnetic intensity={0.2}>
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="GitHub ↗"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-md bg-text-main px-6 py-3 text-[11px] font-mono uppercase tracking-widest text-background transition-opacity hover:opacity-90"
+                >
+                  <FiGithub className="h-4 w-4" /> GitHub Repository <FiArrowUpRight className="h-4 w-4" />
+                </a>
+              </Magnetic>
+            )}
+            {project.releaseUrl && (
+              <Magnetic intensity={0.2}>
+                <a
+                  href={project.releaseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-md border border-accent-green/40 bg-accent-green/10 px-6 py-3 text-[11px] font-mono uppercase tracking-widest text-accent-green transition-colors hover:bg-accent-green/20"
+                >
+                  <FiTag className="h-4 w-4" /> Release {project.version} <FiArrowUpRight className="h-4 w-4" />
+                </a>
+              </Magnetic>
+            )}
+          </div>
         </div>
       </motion.div>
     </motion.div>

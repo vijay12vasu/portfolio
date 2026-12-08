@@ -9,27 +9,30 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     if (reduceMotion) return;
 
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.12,
+      smoothWheel: true,
       orientation: 'vertical',
       gestureOrientation: 'vertical',
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.5,
       anchors: true,
       stopInertiaOnNavigate: true,
-      respectReducedMotion: true,
     });
 
     let animationFrameId = 0;
-    function raf(time: number) {
-      lenis.raf(time);
-      animationFrameId = requestAnimationFrame(raf);
-    }
+    let disposed = false;
 
-    animationFrameId = requestAnimationFrame(raf);
+    const raf = (time: number) => {
+      if (disposed) return;
+      lenis.raf(time);
+      animationFrameId = window.requestAnimationFrame(raf);
+    };
+
+    animationFrameId = window.requestAnimationFrame(raf);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      disposed = true;
+      window.cancelAnimationFrame(animationFrameId);
       lenis.destroy();
     };
   }, [reduceMotion]);
