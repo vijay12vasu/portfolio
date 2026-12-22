@@ -19,7 +19,6 @@ import {
 } from 'react-icons/si';
 import { DiJava } from 'react-icons/di';
 import { FiBarChart2, FiCheckSquare, FiCpu, FiDatabase, FiGitBranch, FiServer, FiTerminal } from 'react-icons/fi';
-import { getTechnologyColor } from '../../data/technologyColors';
 
 const technologyIcons: Record<string, IconType> = {
   c: SiC,
@@ -60,5 +59,5 @@ export function TechnologyMark({
 }) {
   const Icon = technologyIcons[name.trim().toLowerCase()] ?? FiServer;
 
-  return <Icon aria-hidden="true" className={className} style={{ color: getTechnologyColor(name) }} />;
+  return <Icon aria-hidden="true" className={`${className} text-[#141413]`} />;
 }

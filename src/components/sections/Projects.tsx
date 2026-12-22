@@ -17,77 +17,42 @@ import {
 import { Magnetic } from '../ui/Magnetic';
 import { TechnologyMark } from '../ui/TechnologyMark';
 
+const paperCardTheme = {
+  sectionAccent: '#C84B24',
+  indexColor: 'text-[#C84B24]',
+  tickColor: 'bg-[#C84B24]',
+  accentText: 'text-[#C84B24]',
+  primaryBtn:
+    'border-[#141413] bg-[#141413] text-[#F5F3EE] hover:border-[#C84B24] hover:bg-[#C84B24]',
+  modalEdge: 'bg-[#C84B24]',
+  layerTones: {
+    top: {
+      stepColor: 'text-[#C84B24]',
+      dot: 'bg-[#C84B24]',
+      border: '#D6D3CB',
+      activeBorder: '#141413',
+      bg: '#FCFBF8',
+    },
+    core: {
+      stepColor: 'text-[#C84B24]',
+      dot: 'bg-[#141413]/30',
+      border: '#D6D3CB',
+      activeBorder: '#141413',
+      bg: '#FCFBF8',
+    },
+    base: {
+      stepColor: 'text-[#C84B24]',
+      dot: 'bg-[#141413]/30',
+      border: '#D6D3CB',
+      activeBorder: '#141413',
+      bg: '#FCFBF8',
+    },
+  },
+} as const;
+
 const auraThemes = {
-  'amber-indigo': {
-    sectionAccent: '#F59E0B',
-    indexColor: 'text-accent-amber',
-    tickColor: 'bg-accent-amber',
-    accentText: 'text-accent-amber',
-    primaryBtn:
-      'border-accent-amber/45 bg-accent-amber/12 text-text-main hover:border-accent-amber/85 hover:bg-accent-amber/20',
-    modalEdge: 'from-accent-violet via-accent-amber to-[#F43F5E]',
-    layerTones: {
-      top: {
-        stepColor: 'text-accent-amethyst',
-        dot: 'bg-accent-violet',
-        border: 'rgba(168, 85, 247, 0.36)',
-        activeBorder: 'rgba(168, 85, 247, 0.85)',
-        rim: 'rgba(168, 85, 247, 0.35)',
-        bg: '#0C0E14',
-      },
-      core: {
-        stepColor: 'text-accent-amber',
-        dot: 'bg-accent-amber',
-        border: 'rgba(245, 158, 11, 0.38)',
-        activeBorder: 'rgba(245, 158, 11, 0.88)',
-        rim: 'rgba(245, 158, 11, 0.36)',
-        bg: '#0D0F15',
-      },
-      base: {
-        stepColor: 'text-accent-coral',
-        dot: 'bg-[#F43F5E]',
-        border: 'rgba(244, 63, 94, 0.34)',
-        activeBorder: 'rgba(244, 63, 94, 0.84)',
-        rim: 'rgba(244, 63, 94, 0.34)',
-        bg: '#0B0D13',
-      },
-    },
-  },
-  'cobalt-emerald': {
-    sectionAccent: '#10B981',
-    indexColor: 'text-accent-cyan',
-    tickColor: 'bg-accent-green',
-    accentText: 'text-accent-cyan',
-    primaryBtn:
-      'border-accent-green/45 bg-accent-green/12 text-text-main hover:border-accent-green/85 hover:bg-accent-green/20',
-    modalEdge: 'from-[#06B6D4] via-accent-cobalt to-accent-green',
-    layerTones: {
-      top: {
-        stepColor: 'text-accent-cyan',
-        dot: 'bg-[#06B6D4]',
-        border: 'rgba(6, 182, 212, 0.36)',
-        activeBorder: 'rgba(6, 182, 212, 0.85)',
-        rim: 'rgba(6, 182, 212, 0.35)',
-        bg: '#0B0E14',
-      },
-      core: {
-        stepColor: 'text-accent-cobalt',
-        dot: 'bg-accent-cobalt',
-        border: 'rgba(59, 130, 246, 0.36)',
-        activeBorder: 'rgba(59, 130, 246, 0.85)',
-        rim: 'rgba(59, 130, 246, 0.35)',
-        bg: '#0C0F16',
-      },
-      base: {
-        stepColor: 'text-accent-green',
-        dot: 'bg-accent-green',
-        border: 'rgba(16, 185, 129, 0.36)',
-        activeBorder: 'rgba(16, 185, 129, 0.85)',
-        rim: 'rgba(16, 185, 129, 0.35)',
-        bg: '#0A0F13',
-      },
-    },
-  },
+  'amber-indigo': paperCardTheme,
+  'cobalt-emerald': paperCardTheme,
 } as const;
 
 function FloatingArchitectureSculpture({
@@ -154,7 +119,7 @@ function FloatingArchitectureSculpture({
       style={{ '--srx': '14deg', '--sry': `${restY}deg` } as CSSProperties}
       className="sculpture-3d-viewport relative py-2 sm:py-4 md:py-8"
     >
-      {/* Crisp 3-Layer Obsidian 3D Slabs */}
+      {/* Crisp 3-Layer Architectural Spec Cards */}
       <div className="sculpture-3d-stack relative mx-auto flex max-w-lg flex-col gap-3 py-2 md:gap-5 md:py-4">
         {project.layers.map((layer) => {
           const tone = theme.layerTones[layer.id];
@@ -170,26 +135,32 @@ function FloatingArchitectureSculpture({
               onMouseLeave={() => setHoveredLayer(null)}
               style={{
                 transform: reduceMotion ? undefined : `translateZ(${zLift}px)`,
-                opacity: isDimmed ? 0.65 : 1,
+                opacity: isDimmed ? 0.72 : 1,
                 borderColor: isHighlighted ? tone.activeBorder : tone.border,
                 backgroundColor: tone.bg,
                 boxShadow: isHighlighted
-                  ? `inset 0 1px 0 ${tone.rim}, 0 16px 32px rgba(0, 0, 0, 0.6)`
-                  : `inset 0 1px 0 ${tone.rim}, 0 10px 24px rgba(0, 0, 0, 0.42)`,
+                  ? '0 20px 38px -16px rgba(20, 20, 19, 0.22), 0 4px 10px rgba(20, 20, 19, 0.06)'
+                  : '0 14px 32px -16px rgba(20, 20, 19, 0.14), 0 2px 6px rgba(20, 20, 19, 0.04)',
               }}
               className="sculpture-plane relative z-20 overflow-hidden rounded-lg border px-4 py-3.5 sm:px-5 sm:py-4 md:px-7 md:py-5"
             >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-[#C84B24] transition-opacity duration-200 ${
+                  isHighlighted ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
               <div className="relative z-10 flex items-center justify-between gap-4">
                 <div className="flex items-baseline gap-3">
-                  <span className={`font-mono text-[10px] tracking-[0.2em] ${tone.stepColor}`}>{layer.step}</span>
-                  <span className="font-display text-sm font-semibold tracking-tight text-text-main sm:text-base">
+                  <span className={`font-mono text-[10px] font-medium tracking-[0.2em] ${tone.stepColor}`}>{layer.step}</span>
+                  <span className="font-display text-sm font-semibold tracking-tight text-[#141413] sm:text-base">
                     {layer.slabTitle}
                   </span>
                 </div>
-                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${tone.dot}`} />
+                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${isHighlighted ? 'bg-[#C84B24]' : tone.dot}`} />
               </div>
 
-              <p className="relative z-10 mt-1.5 pl-6 font-mono text-[11px] text-text-muted md:pl-7 md:text-xs">
+              <p className="relative z-10 mt-1.5 pl-6 font-mono text-[11px] text-[#57534E] md:pl-7 md:text-xs">
                 {layer.slabSpec}
               </p>
             </div>
@@ -197,7 +168,7 @@ function FloatingArchitectureSculpture({
         })}
       </div>
 
-      <p className="relative z-20 mt-3 text-center text-[9px] font-mono uppercase tracking-[0.16em] text-text-subtle md:mt-4">
+      <p className="relative z-20 mt-3 text-center text-[9px] font-mono uppercase tracking-[0.16em] text-[#78716C] md:mt-4">
         {project.architectureCaption}
       </p>
     </div>
@@ -219,24 +190,16 @@ function ProjectExhibitionSpread({
 
   const editorialColumn = (
     <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center gap-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-text-muted">
-        <span className={theme.indexColor}>{project.indexLabel}</span>
-        <span className="text-text-subtle">·</span>
-        <span className="text-text-main/90">{project.version}</span>
-        <span className="text-text-subtle">·</span>
-        <span>{project.domainLabel}</span>
-      </div>
-
-      <h3 className="font-display text-4xl font-semibold tracking-[-0.03em] text-text-main sm:text-5xl md:text-6xl">
+      <h3 className="font-display text-4xl font-semibold tracking-[-0.03em] text-[#141413] sm:text-5xl md:text-6xl">
         {project.title}
       </h3>
 
-      <p className="mt-4 max-w-xl text-sm font-light leading-7 text-text-muted sm:text-[15px] sm:leading-7">
+      <p className="mt-4 max-w-xl text-sm font-normal leading-7 text-[#57534E] sm:text-[15px] sm:leading-7">
         {project.summary}
       </p>
 
       {/* 3 crisp single-line verified highlights */}
-      <ul className="mt-6 space-y-2.5 border-l border-[rgba(242,239,233,0.12)] pl-4 text-xs leading-relaxed text-text-main/85 sm:text-[13px]">
+      <ul className="mt-6 space-y-2.5 border-l border-[#E2DFD7] pl-4 text-xs leading-relaxed text-[#141413] sm:text-[13px]">
         {project.cardHighlights.map((item) => (
           <li key={item} className="flex items-start gap-2.5">
             <span aria-hidden="true" className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${theme.tickColor}`} />
@@ -250,7 +213,7 @@ function ProjectExhibitionSpread({
         {project.primaryTech.map((tech) => (
           <span
             key={tech}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(242,239,233,0.1)] bg-surface px-2.5 py-1 text-[10px] font-mono text-text-main/85"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E2DFD7] bg-[#FCFBF8] px-2.5 py-1 text-[10px] font-mono text-[#141413] shadow-[0_2px_8px_-4px_rgba(20,20,19,0.08)]"
           >
             <TechnologyMark name={tech} className="h-3.5 w-3.5 shrink-0" />
             {tech}
@@ -264,7 +227,7 @@ function ProjectExhibitionSpread({
           type="button"
           onClick={onClick}
           data-cursor-label="Case study"
-          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-[11px] font-mono uppercase tracking-[0.14em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/70 md:min-h-10 ${theme.primaryBtn}`}
+          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-[11px] font-mono uppercase tracking-[0.14em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84B24]/60 md:min-h-10 ${theme.primaryBtn}`}
         >
           Case study &amp; architecture <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
         </button>
@@ -273,7 +236,7 @@ function ProjectExhibitionSpread({
           target="_blank"
           rel="noopener noreferrer"
           data-cursor-label="GitHub ↗"
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-3 py-2 text-[11px] font-mono uppercase tracking-[0.14em] text-text-muted transition hover:text-text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/70 md:min-h-10 md:px-2"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-3 py-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#57534E] transition hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84B24]/60 md:min-h-10 md:px-2"
         >
           <FiGithub aria-hidden="true" className="h-3.5 w-3.5" /> GitHub <FiArrowUpRight aria-hidden="true" className="h-3 w-3" />
         </a>
@@ -282,7 +245,7 @@ function ProjectExhibitionSpread({
             href={project.releaseUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-3 py-2 text-[11px] font-mono uppercase tracking-[0.14em] text-accent-green/90 transition hover:text-accent-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-green/70 md:min-h-10 md:px-2"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-3 py-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#C84B24] transition hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84B24]/60 md:min-h-10 md:px-2"
           >
             <FiTag aria-hidden="true" className="h-3.5 w-3.5" /> Release {project.version} <FiArrowUpRight aria-hidden="true" className="h-3 w-3" />
           </a>
@@ -302,8 +265,25 @@ function ProjectExhibitionSpread({
       viewport={{ once: true, margin: '-80px' }}
       transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
       data-section-accent={theme.sectionAccent}
-      className="border-t border-[rgba(242,239,233,0.09)] py-10 first:border-t-0 first:pt-2 md:py-24 md:first:pt-4"
+      className="relative mb-10 rounded-xl border border-[#E2DFD7] bg-[#FCFBF8]/65 p-5 shadow-[0_8px_24px_-12px_rgba(20,20,19,0.06)] last:mb-0 sm:p-8 md:mb-14 md:p-10"
     >
+      <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2 select-none font-mono text-[10px] leading-none text-[#D6D3CB]">+</span>
+      <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2 select-none font-mono text-[10px] leading-none text-[#D6D3CB]">+</span>
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2.5 select-none font-mono text-[10px] leading-none text-[#D6D3CB]">+</span>
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2.5 select-none font-mono text-[10px] leading-none text-[#D6D3CB]">+</span>
+
+      {/* Spec-sheet header strip */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DFD7] pb-4 text-[10px] font-mono uppercase tracking-[0.2em] md:mb-8">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className={`font-medium ${theme.indexColor}`}>{project.indexLabel}</span>
+          <span aria-hidden="true" className="text-[#D6D3CB]">/</span>
+          <span className="rounded border border-[#D6D3CB] bg-[#FCFBF8] px-2 py-0.5 text-[#141413]">
+            {project.version}
+          </span>
+        </div>
+        <span className="text-[#57534E]">{project.domainLabel}</span>
+      </div>
+
       <div
         className={`grid items-center gap-8 md:gap-12 lg:gap-16 ${
           reversed ? 'lg:grid-cols-[1.06fr_0.94fr]' : 'lg:grid-cols-[0.94fr_1.06fr]'
@@ -336,7 +316,7 @@ export function Projects() {
       id="projects"
       ref={sectionRef}
       data-in-view={inView ? 'true' : 'false'}
-      className="portfolio-section relative overflow-hidden border-t border-[rgba(242,239,233,0.08)] bg-background py-14 sm:py-16 md:py-32"
+      className="portfolio-section relative overflow-hidden border-t border-[#E2DFD7] bg-[#F5F3EE] py-14 sm:py-16 md:py-32"
     >
       <div className="relative z-10 mx-auto max-w-6xl px-6 md:px-12 lg:px-36 xl:px-20 2xl:px-12">
         <motion.div
@@ -347,11 +327,13 @@ export function Projects() {
           className="mb-8 sm:mb-10 md:mb-16"
         >
           <div className="mb-6 flex items-center gap-4">
-            <span className="h-[1px] w-10 bg-[rgba(242,239,233,0.18)]" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-accent-cyan">03 / WORK</span>
+            <span className="h-[1px] w-10 bg-[#E2DFD7]" />
+            <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#57534E]">
+              <span className="text-[#C84B24]">03</span> / WORK
+            </span>
           </div>
-          <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-text-main sm:text-4xl md:text-5xl">
-            Selected <span className="text-accent-amber">work</span>.
+          <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#141413] sm:text-4xl md:text-5xl">
+            Selected work.
           </h2>
         </motion.div>
 
@@ -436,7 +418,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
       exit={{ opacity: 0 }}
       role="presentation"
       data-lenis-prevent
-      className="fixed inset-0 z-[100] flex items-end justify-center overscroll-none bg-[#07080B]/88 p-0 backdrop-blur-md md:items-center md:p-10"
+      className="fixed inset-0 z-[100] flex items-end justify-center overscroll-none bg-[#141413]/45 p-0 backdrop-blur-sm md:items-center md:p-10"
       onClick={onClose}
     >
       <motion.div
@@ -449,13 +431,13 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 28, opacity: 0, scale: 0.97 }}
         transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-        className="relative flex h-[92svh] max-h-[92svh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-[rgba(242,239,233,0.14)] bg-surface shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 md:h-[min(88svh,880px)] md:max-h-none md:rounded-xl"
+        className="relative flex h-[92svh] max-h-[92svh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-[#E2DFD7] bg-[#FCFBF8] shadow-[0_24px_60px_-15px_rgba(20,20,19,0.22)] outline-none focus-visible:ring-2 focus-visible:ring-[#C84B24]/60 md:h-[min(88svh,880px)] md:max-h-none md:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`h-[2px] w-full shrink-0 bg-gradient-to-r ${theme.modalEdge}`} />
+        <div className={`h-[2px] w-full shrink-0 ${theme.modalEdge}`} />
 
-        <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[rgba(242,239,233,0.08)] bg-surface/95 px-4 py-2.5 backdrop-blur md:contents">
-          <span className="truncate pr-3 font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted md:hidden">
+        <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[#E2DFD7] bg-[#FCFBF8]/95 px-4 py-2.5 backdrop-blur md:contents">
+          <span className="truncate pr-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#57534E] md:hidden">
             {project.title}
           </span>
           <button
@@ -463,7 +445,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
             ref={closeButtonRef}
             onClick={onClose}
             aria-label="Close Case Study"
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[rgba(242,239,233,0.14)] bg-background/80 text-text-muted transition-colors hover:border-[rgba(242,239,233,0.3)] hover:text-text-main focus:outline-none focus:ring-2 focus:ring-accent-cyan/60 md:absolute md:right-6 md:top-6 md:z-20"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#D6D3CB] bg-[#F5F3EE] text-[#57534E] transition-colors hover:border-[#141413] hover:text-[#141413] focus:outline-none focus:ring-2 focus:ring-[#C84B24]/60 md:absolute md:right-6 md:top-6 md:z-20"
           >
             <FiX className="h-5 w-5" />
           </button>
@@ -478,24 +460,24 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
           <div className="mb-8 max-w-3xl pr-12">
             <div className="mb-4 flex flex-wrap items-center gap-3 text-[10px] font-mono uppercase tracking-[0.2em]">
               <span className={theme.accentText}>Case study · {project.indexLabel}</span>
-              <span className="text-text-subtle">/</span>
-              <span className="text-text-muted">{project.version}</span>
+              <span className="text-[#78716C]">/</span>
+              <span className="text-[#57534E]">{project.version}</span>
             </div>
             <h2
               id="case-study-title"
-              className="mb-3 font-display text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-text-main md:text-6xl"
+              className="mb-3 font-display text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-[#141413] md:text-6xl"
             >
               {project.title}
             </h2>
-            <p className="mb-4 text-sm font-medium text-text-muted">{project.subtitle}</p>
-            <p className="text-base font-light leading-relaxed text-text-main/85 md:text-lg">{project.caseStudy.overview}</p>
+            <p className="mb-4 text-sm font-medium text-[#57534E]">{project.subtitle}</p>
+            <p className="text-base font-normal leading-relaxed text-[#141413]/85 md:text-lg">{project.caseStudy.overview}</p>
           </div>
 
-          <div className="mb-8 flex flex-wrap gap-x-4 gap-y-2 border-y border-[rgba(242,239,233,0.09)] py-4">
+          <div className="mb-8 flex flex-wrap gap-x-4 gap-y-2 border-y border-[#E2DFD7] py-4">
             {project.tech.map((t) => (
               <span
                 key={t}
-                className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-text-muted"
+                className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-[#57534E]"
               >
                 <TechnologyMark name={t} className="h-3.5 w-3.5" />
                 {t}
@@ -507,7 +489,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
           <div
             role="tablist"
             aria-label="Case study sections"
-            className="-mx-4 mb-6 flex flex-nowrap gap-5 overflow-x-auto whitespace-nowrap border-b border-[rgba(242,239,233,0.09)] px-4 md:mx-0 md:mb-8 md:flex-wrap md:gap-6 md:overflow-visible md:px-0"
+            className="-mx-4 mb-6 flex flex-nowrap gap-5 overflow-x-auto whitespace-nowrap border-b border-[#E2DFD7] px-4 md:mx-0 md:mb-8 md:flex-wrap md:gap-6 md:overflow-visible md:px-0"
           >
             {tabs.map((tab, tabIdx) => {
               const selected = activeTab === tab.id;
@@ -528,10 +510,10 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
                     setActiveTab(nextTab.id);
                     document.getElementById(`case-study-tab-${nextTab.id}`)?.focus();
                   }}
-                  className={`min-h-11 shrink-0 cursor-pointer border-b-2 pb-3 text-[11px] font-mono uppercase tracking-[0.14em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 md:min-h-0 ${
+                  className={`min-h-11 shrink-0 cursor-pointer border-b-2 pb-3 text-[11px] font-mono uppercase tracking-[0.14em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84B24]/60 md:min-h-0 ${
                     selected
-                      ? 'border-accent-cyan text-text-main'
-                      : 'border-transparent text-text-muted hover:text-text-main'
+                      ? 'border-[#C84B24] font-medium text-[#141413]'
+                      : 'border-transparent text-[#57534E] hover:text-[#141413]'
                   }`}
                 >
                   {tab.label}
@@ -555,7 +537,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
                   {project.highlights.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-3 border-l border-[rgba(242,239,233,0.12)] pl-4 text-sm font-light leading-relaxed text-text-main/85"
+                      className="flex items-start gap-3 border-l border-[#E2DFD7] pl-4 text-sm font-normal leading-relaxed text-[#141413]"
                     >
                       <FiCheck aria-hidden="true" className={`mt-1 h-3.5 w-3.5 shrink-0 ${theme.accentText}`} />
                       <span>{item}</span>
@@ -563,9 +545,9 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
                   ))}
                 </ul>
               </div>
-              <div className="border-t border-[rgba(242,239,233,0.09)] pt-6">
-                <h3 className="mb-2 text-[10px] font-mono uppercase tracking-widest text-text-subtle">Design direction</h3>
-                <p className="text-sm font-light leading-relaxed text-text-muted">{project.caseStudy.direction}</p>
+              <div className="border-t border-[#E2DFD7] pt-6">
+                <h3 className="mb-2 text-[10px] font-mono uppercase tracking-widest text-[#78716C]">Design direction</h3>
+                <p className="text-sm font-normal leading-relaxed text-[#57534E]">{project.caseStudy.direction}</p>
               </div>
             </div>
           )}
@@ -578,25 +560,25 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
               className="space-y-8"
             >
               <div>
-                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-accent-cyan">
+                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#C84B24]">
                   <FiCpu aria-hidden="true" className="h-3.5 w-3.5" /> Architecture flow
                 </h3>
-                <p className="text-sm font-light leading-relaxed text-text-main/85">{project.caseStudy.architecture}</p>
+                <p className="text-sm font-normal leading-relaxed text-[#141413]">{project.caseStudy.architecture}</p>
               </div>
 
-              <div className="grid gap-6 border-t border-[rgba(242,239,233,0.09)] pt-6 md:grid-cols-3">
+              <div className="grid gap-6 border-t border-[#E2DFD7] pt-6 md:grid-cols-3">
                 {project.layers.map((layer) => {
                   const tone = theme.layerTones[layer.id];
                   return (
-                    <div key={layer.id} className="border-l border-[rgba(242,239,233,0.12)] pl-4">
+                    <div key={layer.id} className="border-l border-[#E2DFD7] pl-4">
                       <span className={`block text-[9px] font-mono uppercase tracking-[0.16em] ${tone.stepColor}`}>
                         {layer.planeLabel}
                       </span>
-                      <h4 className="mt-2 text-sm font-semibold text-text-main">{layer.title}</h4>
-                      <p className="mt-1 text-xs text-text-muted">{layer.subtitle}</p>
+                      <h4 className="mt-2 text-sm font-semibold text-[#141413]">{layer.title}</h4>
+                      <p className="mt-1 text-xs text-[#57534E]">{layer.subtitle}</p>
                       <ul className="mt-3 space-y-1">
                         {layer.items.map((item) => (
-                          <li key={item} className="text-[11px] font-mono text-text-muted">
+                          <li key={item} className="text-[11px] font-mono text-[#57534E]">
                             · {item}
                           </li>
                         ))}
@@ -605,7 +587,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
                   );
                 })}
               </div>
-              <p className="text-[9px] font-mono uppercase tracking-[0.14em] text-text-subtle">
+              <p className="text-[9px] font-mono uppercase tracking-[0.14em] text-[#78716C]">
                 {project.architectureCaption}
               </p>
             </div>
@@ -618,22 +600,22 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
               aria-labelledby="case-study-tab-verification"
               className="grid gap-8 md:grid-cols-2"
             >
-              <div className="border-l border-[rgba(242,239,233,0.12)] pl-5">
-                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-accent-cyan">
+              <div className="border-l border-[#E2DFD7] pl-5">
+                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#C84B24]">
                   <FiTerminal aria-hidden="true" className="h-3.5 w-3.5" /> Release &amp; test state
                 </h3>
-                <p className="text-sm font-light leading-relaxed text-text-main/85">{project.caseStudy.state}</p>
+                <p className="text-sm font-normal leading-relaxed text-[#141413]">{project.caseStudy.state}</p>
               </div>
-              <div className="border-l border-[rgba(242,239,233,0.12)] pl-5">
-                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-accent-amber">
+              <div className="border-l border-[#E2DFD7] pl-5">
+                <h3 className="mb-3 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#141413]">
                   <FiShield aria-hidden="true" className="h-3.5 w-3.5" /> What I learned
                 </h3>
-                <p className="text-sm font-light leading-relaxed text-text-main/85">{project.caseStudy.learning}</p>
+                <p className="text-sm font-normal leading-relaxed text-[#57534E]">{project.caseStudy.learning}</p>
               </div>
             </div>
           )}
 
-          <div className="mt-10 flex flex-wrap items-center gap-6 border-t border-[rgba(242,239,233,0.09)] pt-8">
+          <div className="mt-10 flex flex-wrap items-center gap-6 border-t border-[#E2DFD7] pt-8">
             {project.github && (
               <Magnetic intensity={0.2}>
                 <a
@@ -641,7 +623,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-label="GitHub ↗"
-                  className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-md bg-text-main px-6 py-3 text-[11px] font-mono uppercase tracking-widest text-background transition-opacity hover:opacity-90"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-md bg-[#141413] px-6 py-3 text-[11px] font-mono uppercase tracking-widest text-[#F5F3EE] transition-colors hover:bg-[#C84B24]"
                 >
                   <FiGithub className="h-4 w-4" /> GitHub Repository <FiArrowUpRight className="h-4 w-4" />
                 </a>
@@ -653,7 +635,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
                   href={project.releaseUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-md border border-accent-green/40 bg-accent-green/10 px-6 py-3 text-[11px] font-mono uppercase tracking-widest text-accent-green transition-colors hover:bg-accent-green/20"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-md border border-[#D6D3CB] bg-[#F5F3EE] px-6 py-3 text-[11px] font-mono uppercase tracking-widest text-[#141413] transition-colors hover:border-[#141413] hover:bg-[#141413] hover:text-[#F5F3EE]"
                 >
                   <FiTag className="h-4 w-4" /> Release {project.version} <FiArrowUpRight className="h-4 w-4" />
                 </a>

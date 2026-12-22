@@ -4,36 +4,7 @@ const COLS = 44;
 const ROWS = 24;
 const RIPPLE_RADIUS = 160;
 const RIPPLE_RADIUS_SQ = RIPPLE_RADIUS * RIPPLE_RADIUS;
-
-const SPECTRUM: [number, number, number][] = [
-  [59, 130, 246],  // Deep Cobalt (#3B82F6)
-  [56, 189, 248],  // Electric Cyan (#38BDF8)
-  [16, 185, 129],  // Emerald (#10B981)
-  [168, 85, 247],  // Amethyst Violet (#A855F7)
-  [251, 113, 133], // Coral-Rose (#FB7185)
-];
-const AMBER: [number, number, number] = [245, 158, 11]; // Warm Amber (#F59E0B)
-
-function sampleSpectrum(t: number, peakBoost: number): [number, number, number] {
-  const clamped = Math.max(0, Math.min(0.9999, t));
-  const scaled = clamped * (SPECTRUM.length - 1);
-  const idx = Math.floor(scaled);
-  const frac = scaled - idx;
-  const c0 = SPECTRUM[idx];
-  const c1 = SPECTRUM[idx + 1];
-
-  let r = c0[0] + (c1[0] - c0[0]) * frac;
-  let g = c0[1] + (c1[1] - c0[1]) * frac;
-  let b = c0[2] + (c1[2] - c0[2]) * frac;
-
-  if (peakBoost > 0) {
-    r += (AMBER[0] - r) * peakBoost;
-    g += (AMBER[1] - g) * peakBoost;
-    b += (AMBER[2] - b) * peakBoost;
-  }
-
-  return [Math.round(r), Math.round(g), Math.round(b)];
-}
+const PAPER_BG = '#F5F3EE';
 
 /**
  * 60fps HTML5 2D Canvas 3D Perspective Kinetic Dot-Topography (44 x 24 = 1,056 points).
@@ -81,7 +52,7 @@ export function HeroCanvas({ inView }: { inView: boolean }) {
 
     const drawFrame = (timeSec: number) => {
       ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#06070A';
+      ctx.fillStyle = PAPER_BG;
       ctx.fillRect(0, 0, width, height);
 
       const targetP = pointerRef.current;
@@ -168,32 +139,17 @@ export function HeroCanvas({ inView }: { inView: boolean }) {
 
           // Depth factor: 0 (far) -> 1 (near)
           const depthFactor = Math.max(0, Math.min(1, 1 - (z1 - 120) / 1080));
-          const radius = Math.max(0.9, Math.min(2.6, 0.9 + depthFactor * 1.1 + crestNorm * 0.5 + cursorBoost * 0.65));
+          const radius = Math.max(0.9, Math.min(2.5, 0.9 + depthFactor * 1.0 + crestNorm * 0.45 + cursorBoost * 0.55));
 
-          // Seamless horizon fade into #06070A
+          // Charcoal ink dots (0.16 to 0.38) undulating across warm paper, tapering at far horizon
           const horizonFade = Math.min(1, nz * 3.2);
-          const alpha = Math.max(
-            0.14,
-            Math.min(0.92, (0.14 + depthFactor * 0.42 + crestNorm * 0.34 + cursorBoost * 0.36) * (0.28 + 0.72 * horizonFade)),
+          const inkAlpha = Math.max(
+            0.16,
+            Math.min(0.38, 0.16 + depthFactor * 0.11 + crestNorm * 0.08 + cursorBoost * 0.07),
           );
+          const alpha = inkAlpha * (0.35 + 0.65 * horizonFade);
 
-          // Studio spectrum across X/Z + crest height, with amber glint on highest peaks
-          const spectrumPos = (nx * 0.64 + nz * 0.24 + crestNorm * 0.26) % 1;
-          const peakAmber = crestNorm > 0.74 ? (crestNorm - 0.74) * 2.4 : 0;
-          const [r, g, b] = sampleSpectrum(spectrumPos, Math.min(0.85, peakAmber + cursorBoost * 0.25));
-
-          // Soft additive halo only on brightest wave peaks & near cursor
-          if (crestNorm > 0.76 || cursorBoost > 0.2) {
-            const haloIntensity = Math.max((crestNorm - 0.76) * 0.95, cursorBoost * 0.55);
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(haloIntensity * 0.16).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(sx, sy, radius * 3.6, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.globalCompositeOperation = 'source-over';
-          }
-
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(20, 20, 19, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(sx, sy, radius, 0, Math.PI * 2);
           ctx.fill();
@@ -289,7 +245,7 @@ export function HeroCanvas({ inView }: { inView: boolean }) {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-0 right-0 overflow-hidden bg-[#06070A] lg:-left-44 xl:-left-48"
+      className="pointer-events-none absolute inset-y-0 left-0 right-0 overflow-hidden bg-[#F5F3EE] lg:-left-44 xl:-left-48"
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
       <div className="hero-canvas-vignette pointer-events-none absolute inset-0" />

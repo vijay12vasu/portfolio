@@ -24,11 +24,15 @@ function App() {
       <SpatialNav />
       
       {/* Global Scroll Progress */}
-      <motion.div
+      <div
         aria-hidden="true"
-        className="pointer-events-none fixed right-0 top-0 z-[9999] hidden h-full w-[5px] origin-top bg-gradient-to-b from-accent-cyan via-accent-cobalt to-accent-amber md:block"
-        style={{ scaleY: scrollYProgress }}
-      />
+        className="pointer-events-none fixed right-0 top-0 z-[9999] hidden h-full w-[5px] bg-[#E2DFD7]/70 md:block"
+      >
+        <motion.div
+          className="h-full w-full origin-top bg-[#C84B24]"
+          style={{ scaleY: scrollYProgress }}
+        />
+      </div>
       
       <div className="bg-background min-h-screen text-text-main relative z-10 overflow-x-clip">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 bg-grid" />

@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 
 type CursorMode = 'default' | 'interactive' | 'text';
 
-const CURSOR_BLUE = '#3B82F6';
-const CURSOR_RING_BORDER = 'rgba(59, 130, 246, 0.38)';
-const CURSOR_RIPPLE_BORDER = 'rgba(59, 130, 246, 0.88)';
+const CURSOR_VERMILION = '#C84B24';
+const CURSOR_LENS_BG = 'rgba(200, 75, 36, 0.14)';
+const CURSOR_LENS_RING = 'inset 0 0 0 0.75px rgba(200, 75, 36, 0.75)';
+const CURSOR_RING_BORDER = 'rgba(20, 20, 19, 0.34)';
+const CURSOR_RIPPLE_BORDER = 'rgba(200, 75, 36, 0.85)';
 const ACTIVE_CLASS = 'custom-cursor-active';
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], [data-cursor-interactive]';
 const INPUT_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
@@ -84,12 +86,18 @@ export function CustomCursor() {
       const isInteractive = mode === 'interactive';
       const isText = mode === 'text';
 
-      // Solid #3B82F6 disc expands smoothly over text/interactive controls; outer ring tucks away cleanly
+      // Solid #C84B24 vermilion dot in resting state; crisp translucent lens over text/interactive controls
       targetCoreScaleRef.current = isText ? 3.25 : isInteractive ? 2.95 : 1;
       targetRingScaleRef.current = isText || isInteractive ? 0 : 1;
 
       if (core) {
-        core.style.backgroundColor = CURSOR_BLUE;
+        if (isText || isInteractive) {
+          core.style.backgroundColor = CURSOR_LENS_BG;
+          core.style.boxShadow = CURSOR_LENS_RING;
+        } else {
+          core.style.backgroundColor = CURSOR_VERMILION;
+          core.style.boxShadow = 'none';
+        }
       }
 
       if (ring) {
@@ -362,17 +370,16 @@ export function CustomCursor() {
         className="pointer-events-none fixed left-0 top-0 z-[9998] h-8 w-8 rounded-full border-[1.5px] transition-opacity duration-150"
       />
 
-      {/* Solid #3B82F6 Difference Disc (16px resting -> 47px/52px active) */}
+      {/* Solid #C84B24 Studio Paper Disc -> Translucent Lens on Hover */}
       <div
         ref={coreRef}
         aria-hidden="true"
         style={{
           opacity: 0,
-          backgroundColor: CURSOR_BLUE,
-          mixBlendMode: 'difference',
+          backgroundColor: CURSOR_VERMILION,
           transform: 'translate3d(-200px, -200px, 0) translate(-50%, -50%) scale(1)',
         }}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] h-4 w-4 rounded-full transition-opacity duration-150"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] h-3.5 w-3.5 rounded-full transition-[opacity,background-color,box-shadow] duration-150"
       />
 
       {/* Contextual Micro-Pill */}
@@ -383,7 +390,7 @@ export function CustomCursor() {
           opacity: 0,
           transform: 'translate3d(-200px, -200px, 0)',
         }}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] rounded border border-[rgba(242,239,233,0.22)] bg-[#0B0D12]/95 px-2.5 py-1 font-mono text-[11px] leading-tight tracking-wide text-[#F2EFE9] shadow-[0_8px_22px_rgba(0,0,0,0.5)] transition-opacity duration-150"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] rounded border border-[#D6D3CB] bg-[#FCFBF8]/95 px-2.5 py-1 font-mono text-[11px] leading-tight tracking-wide text-[#141413] shadow-[0_8px_24px_-12px_rgba(20,20,19,0.22)] transition-opacity duration-150"
       />
     </>
   );
