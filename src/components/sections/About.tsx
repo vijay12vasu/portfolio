@@ -23,18 +23,12 @@ export function About() {
       className="portfolio-section relative overflow-hidden border-t border-[#D3D7E2] bg-[#EFF0F4] py-14 sm:py-16 md:py-28"
     >
       <div className="relative z-10 mx-auto max-w-6xl px-6 md:px-12 lg:px-36 xl:px-20 2xl:px-12">
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-8 flex items-center gap-4 md:mb-12"
-        >
+        <div className="mb-8 flex items-center gap-4 md:mb-12">
           <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#4B5263]">
             <span className="text-[#4F46E5]">01</span> / IDENTITY
           </span>
           <span className="h-px w-14 bg-[#D3D7E2]" />
-        </motion.div>
+        </div>
 
         <div className="grid gap-8 md:gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20">
           <motion.div

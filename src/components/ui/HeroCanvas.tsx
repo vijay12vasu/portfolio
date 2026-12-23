@@ -287,10 +287,10 @@ export function HeroCanvas({ inView }: { inView: boolean }) {
       const sinP = Math.sin(pitch);
 
       const stackScale = isMobile
-        ? Math.min(width / 460, height / 540, 0.78)
-        : Math.min(width / 1180, height / 720, 1.18);
-      const originX = width * (isMobile ? 0.54 : 0.69);
-      const originY = height * (isMobile ? 0.54 : 0.50);
+        ? Math.min(width / 390, height / 500, 0.88)
+        : Math.min(width / 960, height / 560, 1.46);
+      const originX = width * (isMobile ? 0.53 : width < 1160 ? 0.735 : 0.72);
+      const originY = height * (isMobile ? 0.55 : 0.515);
       const camDist = 1480;
 
       const project = (world: Vec3): ProjectedPoint => {
@@ -348,7 +348,7 @@ export function HeroCanvas({ inView }: { inView: boolean }) {
 
       ctx.save();
       if (isMobile) {
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 0.48;
       }
 
       // Helper: draw extruded rounded isometric plate slab + circuitry + nodes
@@ -692,7 +692,7 @@ export function HeroCanvas({ inView }: { inView: boolean }) {
         ctx.save();
         ctx.translate(labelOrigin.sx, labelOrigin.sy);
         ctx.rotate(labelAngle);
-        ctx.font = `500 ${Math.max(8, Math.round(9.5 * stackScale))}px "JetBrains Mono", monospace`;
+        ctx.font = `500 ${Math.max(8, Math.min(11.5, Number((8.5 * stackScale).toFixed(1))))}px "JetBrains Mono", monospace`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
         ctx.fillStyle = isActivePlate ? `rgba(${INDIGO_HEX}, 0.78)` : `rgba(${INK_HEX}, 0.42)`;
