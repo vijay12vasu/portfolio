@@ -59,5 +59,5 @@ export function TechnologyMark({
 }) {
   const Icon = technologyIcons[name.trim().toLowerCase()] ?? FiServer;
 
-  return <Icon aria-hidden="true" className={`${className} text-[#141413]`} />;
+  return <Icon aria-hidden="true" className={`${className} text-[#111318]`} />;
 }

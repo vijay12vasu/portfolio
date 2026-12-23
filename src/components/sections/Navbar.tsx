@@ -64,14 +64,14 @@ export function Navbar() {
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 md:px-6 lg:px-12 transition-all duration-500 ease-out ${
           scrolled 
-            ? 'py-3 md:py-4 bg-[#F5F3EE]/85 backdrop-blur-md border-b border-[#E2DFD7]' 
+            ? 'py-3 md:py-4 bg-[#EFF0F4]/85 backdrop-blur-md border-b border-[#D3D7E2]' 
             : 'py-4 md:py-8 bg-transparent border-b border-transparent'
         }`}
       >
         <a 
           href="#hero" 
           aria-label="Home"
-          className="z-50 rounded text-lg font-medium tracking-wide text-[#141413] transition-colors hover:text-[#C84B24] focus:outline-none focus:ring-2 focus:ring-[#C84B24]/60"
+          className="z-50 rounded text-lg font-medium tracking-wide text-[#111318] transition-colors hover:text-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/60"
         >
           VR
         </a>
@@ -84,14 +84,14 @@ export function Navbar() {
                 key={item.id}
                 href={`#${item.id}`}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative rounded px-1 py-0.5 font-mono text-[11px] uppercase tracking-widest transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84B24]/60 ${
-                  isActive ? 'font-medium text-[#141413]' : 'text-[#57534E] hover:text-[#141413]'
+                className={`relative rounded px-1 py-0.5 font-mono text-[11px] uppercase tracking-widest transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60 ${
+                  isActive ? 'font-medium text-[#111318]' : 'text-[#4B5263] hover:text-[#111318]'
                 }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="activeNavIndicator"
-                    className="absolute -bottom-2.5 left-0 right-0 h-[1.5px] rounded-full bg-[#C84B24]"
+                    className="absolute -bottom-2.5 left-0 right-0 h-[1.5px] rounded-full bg-[#4F46E5]"
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
@@ -108,21 +108,21 @@ export function Navbar() {
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
-          className="z-50 flex h-11 w-11 items-center justify-center rounded-lg text-[#141413] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84B24]/60 md:hidden"
+          className="z-50 flex h-11 w-11 items-center justify-center rounded-lg text-[#111318] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60 md:hidden"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           <div className="space-y-1.5 w-5">
             <motion.div 
               animate={{ rotate: mobileMenuOpen ? 45 : 0, y: mobileMenuOpen ? 7 : 0 }} 
-              className="w-full h-[1px] bg-[#141413]"
+              className="w-full h-[1px] bg-[#111318]"
             />
             <motion.div 
               animate={{ opacity: mobileMenuOpen ? 0 : 1 }} 
-              className="w-full h-[1px] bg-[#141413]"
+              className="w-full h-[1px] bg-[#111318]"
             />
             <motion.div 
               animate={{ rotate: mobileMenuOpen ? -45 : 0, y: mobileMenuOpen ? -7 : 0 }} 
-              className="w-full h-[1px] bg-[#141413]"
+              className="w-full h-[1px] bg-[#111318]"
             />
           </div>
         </button>
@@ -140,7 +140,7 @@ export function Navbar() {
             animate={{ opacity: 1, backdropFilter: 'blur(16px)' }}
             exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-[#F5F3EE]/96 px-6 py-20 backdrop-blur-xl sm:gap-4"
+            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-[#EFF0F4]/96 px-6 py-20 backdrop-blur-xl sm:gap-4"
           >
             {sectionNavigation.map((item, idx) => {
               const isActive = activeSection === item.id;
@@ -153,13 +153,13 @@ export function Navbar() {
                   href={`#${item.id}`}
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`flex min-h-[44px] w-full max-w-xs items-center justify-center rounded-xl border px-5 py-2.5 font-mono text-sm uppercase tracking-[0.17em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84B24]/60 sm:text-base ${
+                  className={`flex min-h-[44px] w-full max-w-xs items-center justify-center rounded-xl border px-5 py-2.5 font-mono text-sm uppercase tracking-[0.17em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60 sm:text-base ${
                     isActive
-                      ? 'border-[#C84B24]/45 bg-[#FCFBF8] font-medium text-[#141413] shadow-[0_8px_24px_-12px_rgba(20,20,19,0.12)]'
-                      : 'border-transparent text-[#57534E] hover:text-[#141413] focus-visible:text-[#141413]'
+                      ? 'border-[#4F46E5]/50 bg-[#F9FAFC] font-medium text-[#111318] shadow-[0_1px_2px_rgba(17,19,24,0.04),0_12px_30px_-18px_rgba(17,19,24,0.14)]'
+                      : 'border-transparent text-[#4B5263] hover:text-[#111318] focus-visible:text-[#111318]'
                   }`}
                 >
-                  <span className={`mr-3 text-[10px] ${isActive ? 'text-[#C84B24]' : 'text-[#78716C]'}`}>
+                  <span className={`mr-3 text-[10px] ${isActive ? 'text-[#4F46E5]' : 'text-[#667085]'}`}>
                     {item.number}
                   </span>
                   {item.label}

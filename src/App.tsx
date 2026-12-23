@@ -26,11 +26,14 @@ function App() {
       {/* Global Scroll Progress */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed right-0 top-0 z-[9999] hidden h-full w-[5px] bg-[#E2DFD7]/70 md:block"
+        className="pointer-events-none fixed right-0 top-0 z-[9999] hidden h-full w-[5px] bg-[#D3D7E2]/80 md:block"
       >
         <motion.div
-          className="h-full w-full origin-top bg-[#C84B24]"
-          style={{ scaleY: scrollYProgress }}
+          className="h-full w-full origin-top"
+          style={{
+            scaleY: scrollYProgress,
+            background: 'linear-gradient(180deg, #4F46E5, #0D9488)',
+          }}
         />
       </div>
       

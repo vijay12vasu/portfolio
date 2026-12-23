@@ -85,19 +85,19 @@ function TechnologyTile({ skill, index, reduceMotion }: { skill: SkillItem; inde
         </span>
         <span
           style={reduceMotion ? undefined : { transform: 'translateZ(10px)' }}
-          className="min-w-0 flex-1 truncate text-xs font-medium text-[#141413] sm:text-[13px]"
+          className="min-w-0 flex-1 truncate text-xs font-medium text-[#111318] sm:text-[13px]"
         >
           {skill.name}
         </span>
         <span
           aria-hidden="true"
           style={reduceMotion ? undefined : { transform: 'translateZ(12px)' }}
-          className={`tools-status h-1.5 w-1.5 shrink-0 rounded-full ring-2 ring-[#FCFBF8] ${learning ? 'tools-status-learning' : 'tools-status-working'}`}
+          className={`tools-status h-2 w-2 shrink-0 rounded-full ring-2 ring-[#F9FAFC] ${learning ? 'tools-status-learning' : 'tools-status-working'}`}
           title={skill.status}
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-1.5 top-1.5 h-1 w-1 rounded-[1px] bg-[#C84B24] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
+          className="pointer-events-none absolute right-1.5 top-1.5 h-1 w-1 rounded-[1px] bg-[#4F46E5] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
         />
       </div>
     </motion.li>
@@ -114,13 +114,13 @@ function CategoryRow({ category, index, reduceMotion }: { category: SkillCategor
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: reduceMotion ? 0 : 0.4, delay: reduceMotion ? 0 : index * 0.06 }}
-      className="tools-category grid gap-3 border-t border-[#E2DFD7] py-4 first:border-t-0 first:pt-0 sm:py-5 md:gap-4 md:py-6 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-8 lg:py-6"
+      className="tools-category grid gap-3 border-t border-[#D3D7E2] py-4 first:border-t-0 first:pt-0 sm:py-5 md:gap-4 md:py-6 lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-8 lg:py-6"
     >
       <div className="tools-category-heading flex items-center gap-3 lg:block">
-        <span className="tools-category-number font-mono text-[9px] tracking-[0.18em] text-[#C84B24] lg:mb-2 lg:block">
-          0{index + 1} <i aria-hidden="true" className="text-[#78716C]">/</i>
+        <span className="tools-category-number font-mono text-[9px] tracking-[0.18em] text-[#4F46E5] lg:mb-2 lg:block">
+          0{index + 1} <i aria-hidden="true" className="text-[#667085]">/</i>
         </span>
-        <h4 id={`skill-category-${index}`} className="relative w-fit text-[10px] font-mono uppercase tracking-[0.19em] text-[#141413] lg:mt-2">
+        <h4 id={`skill-category-${index}`} className="relative w-fit text-[10px] font-mono uppercase tracking-[0.19em] text-[#111318] lg:mt-2">
           <span className="tools-category-marker mr-2 inline-block h-1.5 w-1.5 rounded-full" aria-hidden="true" />
           {label}
           <span className="tools-category-underline absolute -bottom-2 left-0 h-px w-12" aria-hidden="true" />
@@ -143,9 +143,9 @@ export function TechStack() {
     <section
       id="stack"
       ref={sectionRef}
-      data-section-accent="#C84B24"
+      data-section-accent="#4F46E5"
       data-in-view={inView ? 'true' : 'false'}
-      className="tools-section relative isolate scroll-mt-16 overflow-hidden border-t border-[#E2DFD7] bg-[#F5F3EE] py-14 sm:py-16 md:py-24"
+      className="tools-section relative isolate scroll-mt-16 overflow-hidden border-t border-[#D3D7E2] bg-[#EFF0F4] py-14 sm:py-16 md:py-24"
     >
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <div className="tools-grid absolute inset-0" />
@@ -160,17 +160,17 @@ export function TechStack() {
           className="mb-8 max-w-3xl md:mb-12"
         >
           <div className="mb-4 flex items-center gap-3">
-            <span aria-hidden="true" className="h-px w-10 bg-[#E2DFD7]" />
-            <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#57534E]">
-              <span className="text-[#C84B24]">02</span> / TOOLS
+            <span aria-hidden="true" className="h-px w-10 bg-[#D3D7E2]" />
+            <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#4B5263]">
+              <span className="text-[#4F46E5]">02</span> / TOOLS
             </p>
           </div>
-          <h3 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-[#141413] sm:text-4xl md:text-5xl">
+          <h3 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-[#111318] sm:text-4xl md:text-5xl">
             Tools I build with.
           </h3>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[9px] font-mono uppercase tracking-[0.15em] text-[#57534E]" aria-label="Skill status legend">
-            <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="tools-status-working h-1.5 w-1.5 rounded-full" />Working with</span>
-            <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="tools-status-learning h-1.5 w-1.5 rounded-full" />Currently learning</span>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[9px] font-mono uppercase tracking-[0.15em] text-[#4B5263]" aria-label="Skill status legend">
+            <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="tools-status-working h-2 w-2 rounded-full" />Working with</span>
+            <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="tools-status-learning h-2 w-2 rounded-full" />Currently learning</span>
           </div>
         </motion.header>
 

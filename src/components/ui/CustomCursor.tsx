@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 
 type CursorMode = 'default' | 'interactive' | 'text';
 
-const CURSOR_VERMILION = '#C84B24';
-const CURSOR_LENS_BG = 'rgba(200, 75, 36, 0.14)';
-const CURSOR_LENS_RING = 'inset 0 0 0 0.75px rgba(200, 75, 36, 0.75)';
-const CURSOR_RING_BORDER = 'rgba(20, 20, 19, 0.34)';
-const CURSOR_RIPPLE_BORDER = 'rgba(200, 75, 36, 0.85)';
+const CURSOR_INDIGO = '#4F46E5';
+const CURSOR_LENS_BG = 'rgba(79, 70, 229, 0.12)';
+const CURSOR_LENS_RING = 'inset 0 0 0 0.75px rgba(79, 70, 229, 0.85)';
+const CURSOR_RING_BORDER = 'rgba(17, 19, 24, 0.24)';
+const CURSOR_RIPPLE_BORDER = 'rgba(79, 70, 229, 0.8)';
 const ACTIVE_CLASS = 'custom-cursor-active';
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], [data-cursor-interactive]';
 const INPUT_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
@@ -86,7 +86,7 @@ export function CustomCursor() {
       const isInteractive = mode === 'interactive';
       const isText = mode === 'text';
 
-      // Solid #C84B24 vermilion dot in resting state; crisp translucent lens over text/interactive controls
+      // Solid #4F46E5 architectural indigo dot resting; translucent lens over text/interactive controls
       targetCoreScaleRef.current = isText ? 3.25 : isInteractive ? 2.95 : 1;
       targetRingScaleRef.current = isText || isInteractive ? 0 : 1;
 
@@ -95,7 +95,7 @@ export function CustomCursor() {
           core.style.backgroundColor = CURSOR_LENS_BG;
           core.style.boxShadow = CURSOR_LENS_RING;
         } else {
-          core.style.backgroundColor = CURSOR_VERMILION;
+          core.style.backgroundColor = CURSOR_INDIGO;
           core.style.boxShadow = 'none';
         }
       }
@@ -370,13 +370,13 @@ export function CustomCursor() {
         className="pointer-events-none fixed left-0 top-0 z-[9998] h-8 w-8 rounded-full border-[1.5px] transition-opacity duration-150"
       />
 
-      {/* Solid #C84B24 Studio Paper Disc -> Translucent Lens on Hover */}
+      {/* Solid #4F46E5 Architectural Indigo Dot -> Translucent Lens on Hover */}
       <div
         ref={coreRef}
         aria-hidden="true"
         style={{
           opacity: 0,
-          backgroundColor: CURSOR_VERMILION,
+          backgroundColor: CURSOR_INDIGO,
           transform: 'translate3d(-200px, -200px, 0) translate(-50%, -50%) scale(1)',
         }}
         className="pointer-events-none fixed left-0 top-0 z-[9999] h-3.5 w-3.5 rounded-full transition-[opacity,background-color,box-shadow] duration-150"
@@ -390,7 +390,7 @@ export function CustomCursor() {
           opacity: 0,
           transform: 'translate3d(-200px, -200px, 0)',
         }}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] rounded border border-[#D6D3CB] bg-[#FCFBF8]/95 px-2.5 py-1 font-mono text-[11px] leading-tight tracking-wide text-[#141413] shadow-[0_8px_24px_-12px_rgba(20,20,19,0.22)] transition-opacity duration-150"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] rounded border border-[#D3D7E2] bg-[#F9FAFC]/95 px-2.5 py-1 font-mono text-[11px] leading-tight tracking-wide text-[#111318] shadow-[0_1px_2px_rgba(17,19,24,0.04),0_12px_30px_-18px_rgba(17,19,24,0.16)] transition-opacity duration-150"
       />
     </>
   );
