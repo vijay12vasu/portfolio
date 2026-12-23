@@ -23,6 +23,7 @@ export function About() {
       className="portfolio-section relative overflow-hidden border-t border-[#D3D7E2] bg-[#EFF0F4] py-14 sm:py-16 md:py-28"
     >
       <div className="relative z-10 mx-auto max-w-6xl px-6 md:px-12 lg:px-36 xl:px-20 2xl:px-12">
+        <h2 className="sr-only">Identity</h2>
         <div className="mb-8 flex items-center gap-4 md:mb-12">
           <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#4B5263]">
             <span className="text-[#4F46E5]">01</span> / IDENTITY
@@ -48,7 +49,7 @@ export function About() {
               </span>
               <div>
                 <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-[#4F46E5]">Education · 2024–2028</p>
-                <h4 className="mt-1.5 text-sm font-medium text-[#111318]">B.E. Computer Science and Engineering</h4>
+                <h3 className="mt-1.5 font-sans text-sm font-medium tracking-normal text-[#111318]">B.E. Computer Science and Engineering</h3>
                 <p className="mt-1 text-xs text-[#4B5263]">Karpagam College of Engineering</p>
               </div>
             </article>
@@ -65,7 +66,7 @@ export function About() {
               <CornerCrosshairs />
               <div className="mb-3 flex items-center gap-3">
                 <FiLayers aria-hidden="true" className="h-4 w-4 text-[#111318]" />
-                <h4 className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#111318]">Current work</h4>
+                <h3 className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#111318]">Current work</h3>
               </div>
               <p className="text-sm leading-7 text-[#4B5263] sm:text-[15px]">{profile.about.what_im_building}</p>
             </article>
@@ -74,7 +75,7 @@ export function About() {
               <CornerCrosshairs />
               <div className="mb-3 flex items-center gap-3">
                 <FiCpu aria-hidden="true" className="h-4 w-4 text-[#111318]" />
-                <h4 className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#111318]">Focus</h4>
+                <h3 className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#111318]">Focus</h3>
               </div>
               <p className="text-sm leading-7 text-[#4B5263] sm:text-[15px]">{profile.about.what_im_learning}</p>
             </article>

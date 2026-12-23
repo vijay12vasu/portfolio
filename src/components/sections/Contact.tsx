@@ -51,9 +51,9 @@ export function Contact() {
             <span className="h-px w-10 bg-[#D3D7E2] sm:w-14" />
           </div>
 
-          <h3 className="mb-8 max-w-3xl font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-[#111318] sm:text-5xl md:mb-14 md:text-6xl">
+          <h2 className="mb-8 max-w-3xl font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-[#111318] sm:text-5xl md:mb-14 md:text-6xl">
             If you’re building <span className="font-editorial italic font-normal text-[1.1em]">something interesting</span>, reach out.
-          </h3>
+          </h2>
 
           {/* Email Display + Copy Button */}
           <div className="relative z-20 mb-8 flex max-w-full flex-wrap items-center justify-center gap-2.5 sm:gap-4 md:mb-14">

@@ -226,7 +226,7 @@ export function Navbar() {
                       : 'border-transparent text-[#4B5263] hover:text-[#111318] focus-visible:text-[#111318]'
                   }`}
                 >
-                  <span className={`mr-3 text-[10px] ${isActive ? 'text-[#4F46E5]' : 'text-[#667085]'}`}>
+                  <span className={`mr-3 text-[10px] ${isActive ? 'text-[#4F46E5]' : 'text-[#596275]'}`}>
                     {item.number}
                   </span>
                   {item.label}

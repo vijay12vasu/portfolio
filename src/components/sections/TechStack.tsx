@@ -118,13 +118,13 @@ function CategoryRow({ category, index, reduceMotion }: { category: SkillCategor
     >
       <div className="tools-category-heading flex items-center gap-3 lg:block">
         <span className="tools-category-number font-mono text-[9px] tracking-[0.18em] text-[#4F46E5] lg:mb-2 lg:block">
-          0{index + 1} <i aria-hidden="true" className="text-[#667085]">/</i>
+          0{index + 1} <i aria-hidden="true" className="text-[#596275]">/</i>
         </span>
-        <h4 id={`skill-category-${index}`} className="relative w-fit text-[10px] font-mono uppercase tracking-[0.19em] text-[#111318] lg:mt-2">
+        <h3 id={`skill-category-${index}`} className="relative w-fit text-[10px] font-mono uppercase tracking-[0.19em] text-[#111318] lg:mt-2">
           <span className="tools-category-marker mr-2 inline-block h-1.5 w-1.5 rounded-full" aria-hidden="true" />
           {label}
           <span className="tools-category-underline absolute -bottom-2 left-0 h-px w-12" aria-hidden="true" />
-        </h4>
+        </h3>
       </div>
       <ul aria-label={label} className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-2.5 lg:grid-cols-4">
         {category.skills.map((skill, skillIndex) => (
@@ -165,9 +165,9 @@ export function TechStack() {
               <span className="text-[#4F46E5]">02</span> / TOOLS
             </p>
           </div>
-          <h3 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-[#111318] sm:text-4xl md:text-5xl">
+          <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-[#111318] sm:text-4xl md:text-5xl">
             Tools I build with.
-          </h3>
+          </h2>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[9px] font-mono uppercase tracking-[0.15em] text-[#4B5263]" aria-label="Skill status legend">
             <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="tools-status-working h-2 w-2 rounded-full" />Working with</span>
             <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="tools-status-learning h-2 w-2 rounded-full" />Currently learning</span>

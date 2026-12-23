@@ -62,7 +62,7 @@ export const projects: Project[] = [
       '664 passing automated tests across unit, integration, and regression suites',
     ],
     github: 'https://github.com/vijay12vasu/Echo',
-    architectureCaption: 'Interactive architecture · not a screenshot',
+    architectureCaption: 'System architecture',
     layers: [
       {
         id: 'top',
@@ -148,7 +148,7 @@ export const projects: Project[] = [
     ],
     github: 'https://github.com/vijay12vasu/EduTrack',
     releaseUrl: 'https://github.com/vijay12vasu/EduTrack/releases/tag/v1.0.0',
-    architectureCaption: 'Interactive architecture · not a screenshot',
+    architectureCaption: 'System architecture',
     layers: [
       {
         id: 'top',

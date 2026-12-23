@@ -168,8 +168,8 @@ function FloatingArchitectureSculpture({
         })}
       </div>
 
-      <p className="relative z-20 mt-3 text-center text-[9px] font-mono uppercase tracking-[0.16em] text-[#667085] md:mt-4">
-        {project.architectureCaption}
+      <p className="relative z-20 mt-3 text-center text-[9px] font-mono uppercase tracking-[0.16em] text-[#596275] md:mt-4">
+        System architecture
       </p>
     </div>
   );
@@ -460,7 +460,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
           <div className="mb-8 max-w-3xl pr-12">
             <div className="mb-4 flex flex-wrap items-center gap-3 text-[10px] font-mono uppercase tracking-[0.2em]">
               <span className={theme.accentText}>Case study · {project.indexLabel}</span>
-              <span className="text-[#667085]">/</span>
+              <span className="text-[#596275]">/</span>
               <span className="text-[#4B5263]">{project.version}</span>
             </div>
             <h2
@@ -546,7 +546,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
                 </ul>
               </div>
               <div className="border-t border-[#D3D7E2] pt-6">
-                <h3 className="mb-2 text-[10px] font-mono uppercase tracking-widest text-[#667085]">Design direction</h3>
+                <h3 className="mb-2 text-[10px] font-mono uppercase tracking-widest text-[#596275]">Design direction</h3>
                 <p className="text-sm font-normal leading-relaxed text-[#4B5263]">{project.caseStudy.direction}</p>
               </div>
             </div>
@@ -587,7 +587,7 @@ function CaseStudyModal({ project, onClose }: { project: Project; onClose: () =>
                   );
                 })}
               </div>
-              <p className="text-[9px] font-mono uppercase tracking-[0.14em] text-[#667085]">
+              <p className="text-[9px] font-mono uppercase tracking-[0.14em] text-[#596275]">
                 {project.architectureCaption}
               </p>
             </div>
