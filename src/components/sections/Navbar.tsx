@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { primaryNavigation, sectionNavigation } from '../../data/navigation';
+import { handleHeroLinkClick, primaryNavigation, sectionNavigation, stripHeroHash } from '../../data/navigation';
 import { useActiveSection } from '../../hooks/useActiveSection';
 
 export function Navbar() {
@@ -46,6 +46,8 @@ export function Navbar() {
   }, [mobileMenuOpen]);
 
   useEffect(() => {
+    stripHeroHash();
+
     const updateScrolled = () => {
       setScrolled(window.scrollY > 50);
     };
@@ -71,6 +73,10 @@ export function Navbar() {
         <a 
           href="#hero" 
           aria-label="Home"
+          onClick={(e) => {
+            handleHeroLinkClick(e);
+            setMobileMenuOpen(false);
+          }}
           className="z-50 rounded text-lg font-medium tracking-wide text-[#111318] transition-colors hover:text-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/60"
         >
           VR
@@ -151,7 +157,10 @@ export function Navbar() {
                   transition={{ delay: idx * 0.05 }}
                   key={item.id}
                   href={`#${item.id}`}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => {
+                    if (item.id === 'hero') handleHeroLinkClick(e);
+                    setMobileMenuOpen(false);
+                  }}
                   aria-current={isActive ? 'location' : undefined}
                   className={`flex min-h-[44px] w-full max-w-xs items-center justify-center rounded-xl border px-5 py-2.5 font-mono text-sm uppercase tracking-[0.17em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60 sm:text-base ${
                     isActive

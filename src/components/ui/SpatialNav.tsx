@@ -1,4 +1,4 @@
-import { sectionNavigation } from '../../data/navigation';
+import { handleHeroLinkClick, sectionNavigation } from '../../data/navigation';
 import { useActiveSection } from '../../hooks/useActiveSection';
 
 export function SpatialNav() {
@@ -21,6 +21,7 @@ export function SpatialNav() {
           <a
             key={section.id}
             href={`#${section.id}`}
+            onClick={section.id === 'hero' ? handleHeroLinkClick : undefined}
             aria-current={isActive ? 'location' : undefined}
             className="group relative flex items-center gap-3.5 whitespace-nowrap rounded py-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4F46E5]"
           >
