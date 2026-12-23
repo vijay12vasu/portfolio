@@ -287,10 +287,10 @@ export function HeroCanvas({ inView }: { inView: boolean }) {
       const sinP = Math.sin(pitch);
 
       const stackScale = isMobile
-        ? Math.min(width / 460, height / 520, 0.78)
-        : Math.min(width / 1180, height / 760, 1.18);
+        ? Math.min(width / 460, height / 540, 0.78)
+        : Math.min(width / 1180, height / 720, 1.18);
       const originX = width * (isMobile ? 0.54 : 0.69);
-      const originY = height * (isMobile ? 0.58 : 0.52);
+      const originY = height * (isMobile ? 0.54 : 0.50);
       const camDist = 1480;
 
       const project = (world: Vec3): ProjectedPoint => {
