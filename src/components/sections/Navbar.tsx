@@ -5,6 +5,7 @@ import { useActiveSection } from '../../hooks/useActiveSection';
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [showBrandName, setShowBrandName] = useState(false);
   const activeSection = useActiveSection();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -49,7 +50,9 @@ export function Navbar() {
     stripHeroHash();
 
     const updateScrolled = () => {
-      setScrolled(window.scrollY > 50);
+      const y = window.scrollY;
+      setScrolled((prev) => (prev === (y > 50) ? prev : y > 50));
+      setShowBrandName((prev) => (prev === (y > 260) ? prev : y > 260));
     };
 
     updateScrolled();
@@ -70,16 +73,71 @@ export function Navbar() {
             : 'py-4 md:py-8 bg-transparent border-b border-transparent'
         }`}
       >
-        <a 
-          href="#hero" 
-          aria-label="Home"
+        <a
+          href="#hero"
+          aria-label="Vijayaragavan R — back to top"
           onClick={(e) => {
             handleHeroLinkClick(e);
             setMobileMenuOpen(false);
+            if (e.detail > 0) {
+              e.currentTarget.blur();
+            }
           }}
-          className="z-50 rounded text-lg font-medium tracking-wide text-[#111318] transition-colors hover:text-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/60"
+          className="group z-50 inline-flex min-h-11 select-none items-center gap-2.5 outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:outline-none md:min-h-0"
         >
-          VR
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="h-6 w-6 shrink-0 overflow-visible transition-opacity duration-150 group-focus-visible:opacity-75 motion-reduce:transition-none"
+          >
+            {/* Bottom plate (03 // DATA) */}
+            <path
+              d="M12 13.2L21 16.7L12 20.2L3 16.7Z"
+              fill="#E4E7EF"
+              fillOpacity="0.45"
+              stroke="#111318"
+              strokeOpacity="0.45"
+              strokeWidth="1.35"
+              strokeLinejoin="round"
+              className="transition-transform duration-200 group-hover:translate-y-[1px] motion-reduce:transform-none motion-reduce:transition-none"
+            />
+            {/* Middle plate (02 // CORE) */}
+            <path
+              d="M12 8.5L21 12L12 15.5L3 12Z"
+              fill="#F9FAFC"
+              fillOpacity="0.95"
+              stroke="#111318"
+              strokeOpacity="0.85"
+              strokeWidth="1.35"
+              strokeLinejoin="round"
+            />
+            {/* Top plate (01 // UI) */}
+            <g className="transition-transform duration-200 group-hover:-translate-y-[1.5px] motion-reduce:transform-none motion-reduce:transition-none">
+              <path
+                d="M12 4L21 7.5L12 11L3 7.5Z"
+                fill="rgba(79, 70, 229, 0.14)"
+                stroke="#4F46E5"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="7.5" r="1.2" fill="#4F46E5" />
+            </g>
+          </svg>
+
+          <span
+            aria-hidden={!showBrandName}
+            className={`font-display text-xs font-semibold tracking-[0.12em] text-[#111318] transition-all duration-300 group-focus-visible:underline group-focus-visible:decoration-[#4F46E5]/60 group-focus-visible:underline-offset-4 motion-reduce:transition-none sm:text-[13px] ${
+              showBrandName
+                ? 'translate-x-0 opacity-100'
+                : 'pointer-events-none -translate-x-1.5 opacity-0'
+            }`}
+          >
+            <span className="block max-w-[140px] truncate sm:hidden">VIJAY R</span>
+            <span style={{ wordSpacing: '0.24em' }} className="hidden whitespace-nowrap sm:inline">
+              VIJAYARAGAVAN R
+            </span>
+          </span>
         </a>
 
         <div className="hidden items-center gap-8 md:flex">
