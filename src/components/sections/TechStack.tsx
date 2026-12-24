@@ -6,11 +6,10 @@ import { useInViewport } from '../../hooks/useInViewport';
 import { TechnologyMark } from '../ui/TechnologyMark';
 
 const categoryLabels: Record<string, string> = {
-  CORE: 'Programming Languages',
-  WEB: 'Web Development',
-  DATA: 'Data & Databases',
-  'AI & FRAMEWORKS': 'AI & Frameworks',
-  'CURRENTLY LEARNING': 'Currently Learning',
+  CORE: 'Core Languages',
+  'BACKEND & WEB': 'Backend & Web',
+  'DATA & AI': 'Data & AI',
+  'SECURITY & SYSTEMS': 'Security & Systems',
 };
 
 function TechnologyTile({ skill, index, reduceMotion }: { skill: SkillItem; index: number; reduceMotion: boolean }) {

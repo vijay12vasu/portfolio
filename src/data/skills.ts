@@ -16,37 +16,37 @@ export const skillCategories: SkillCategory[] = [
     skills: [
       { name: "Java", status: "WORKING WITH" },
       { name: "Python", status: "WORKING WITH" },
-      { name: "C++", status: "WORKING WITH" }
+      { name: "JavaScript", status: "WORKING WITH" },
+      { name: "C++", status: "WORKING WITH" },
+      { name: "SQL", status: "WORKING WITH" }
     ]
   },
   {
-    domain: "WEB",
+    domain: "BACKEND & WEB",
     skills: [
+      { name: "Spring Boot", status: "WORKING WITH" },
+      { name: "FastAPI", status: "WORKING WITH" },
+      { name: "Node.js", status: "WORKING WITH" },
       { name: "React", status: "WORKING WITH" },
-      { name: "JavaScript", status: "WORKING WITH" },
       { name: "Tailwind CSS", status: "WORKING WITH" }
     ]
   },
   {
-    domain: "DATA",
+    domain: "DATA & AI",
     skills: [
       { name: "MongoDB", status: "WORKING WITH" },
-      { name: "SQLite", status: "WORKING WITH" }
-    ]
-  },
-  {
-    domain: "AI & FRAMEWORKS",
-    skills: [
-      { name: "FastAPI", status: "WORKING WITH" },
-      { name: "PySide6", status: "WORKING WITH" },
+      { name: "SQLite", status: "WORKING WITH" },
+      { name: "MySQL", status: "WORKING WITH" },
       { name: "Ollama", status: "WORKING WITH" },
-      { name: "llama.cpp", status: "WORKING WITH" }
+      { name: "llama.cpp", status: "WORKING WITH" },
+      { name: "PySide6", status: "WORKING WITH" }
     ]
   },
   {
-    domain: "CURRENTLY LEARNING",
+    domain: "SECURITY & SYSTEMS",
     skills: [
-      { name: "Spring Boot", status: "LEARNING" },
+      { name: "JWT / RBAC", status: "WORKING WITH" },
+      { name: "CCNA Networking", status: "WORKING WITH" },
       { name: "System Design", status: "LEARNING" }
     ]
   }

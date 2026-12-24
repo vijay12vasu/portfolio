@@ -83,7 +83,7 @@ export function Navbar() {
               e.currentTarget.blur();
             }
           }}
-          className="group z-50 inline-flex min-h-11 select-none items-center gap-2.5 outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:outline-none md:min-h-0"
+          className="group z-50 inline-flex min-h-11 min-w-0 select-none items-center gap-2 outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:outline-none sm:gap-2.5 md:min-h-0"
         >
           <svg
             aria-hidden="true"
@@ -127,16 +127,14 @@ export function Navbar() {
 
           <span
             aria-hidden={!showBrandName}
-            className={`font-display text-xs font-semibold tracking-[0.12em] text-[#111318] transition-all duration-300 group-focus-visible:underline group-focus-visible:decoration-[#4F46E5]/60 group-focus-visible:underline-offset-4 motion-reduce:transition-none sm:text-[13px] ${
+            style={{ wordSpacing: '0.24em' }}
+            className={`min-w-0 whitespace-nowrap font-display text-[11px] font-semibold tracking-[0.06em] text-[#111318] transition-all duration-300 group-focus-visible:underline group-focus-visible:decoration-[#4F46E5]/60 group-focus-visible:underline-offset-4 motion-reduce:transition-none sm:text-[13px] sm:tracking-[0.12em] ${
               showBrandName
                 ? 'translate-x-0 opacity-100'
                 : 'pointer-events-none -translate-x-1.5 opacity-0'
             }`}
           >
-            <span className="block max-w-[140px] truncate sm:hidden">VIJAY R</span>
-            <span style={{ wordSpacing: '0.24em' }} className="hidden whitespace-nowrap sm:inline">
-              VIJAYARAGAVAN R
-            </span>
+            VIJAYARAGAVAN R
           </span>
         </a>
 
@@ -172,7 +170,7 @@ export function Navbar() {
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
-          className="z-50 flex h-11 w-11 items-center justify-center rounded-lg text-[#111318] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60 md:hidden"
+          className="z-50 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#111318] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]/60 md:hidden"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
         >
           <div className="space-y-1.5 w-5">

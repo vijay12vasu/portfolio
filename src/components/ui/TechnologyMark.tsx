@@ -1,12 +1,15 @@
 import type { IconType } from 'react-icons';
 import {
   SiC,
+  SiCisco,
   SiCplusplus,
   SiCss,
   SiFastapi,
   SiHtml5,
   SiJavascript,
   SiMongodb,
+  SiMysql,
+  SiNodedotjs,
   SiOllama,
   SiPython,
   SiQt,
@@ -18,7 +21,7 @@ import {
   SiVite,
 } from 'react-icons/si';
 import { DiJava } from 'react-icons/di';
-import { FiBarChart2, FiCheckSquare, FiCpu, FiDatabase, FiGitBranch, FiServer, FiTerminal } from 'react-icons/fi';
+import { FiBarChart2, FiCheckSquare, FiCpu, FiDatabase, FiGitBranch, FiLock, FiServer, FiTerminal } from 'react-icons/fi';
 
 const technologyIcons: Record<string, IconType> = {
   c: SiC,
@@ -35,7 +38,9 @@ const technologyIcons: Record<string, IconType> = {
   'tailwind css': SiTailwindcss,
   recharts: FiBarChart2,
   'spring boot': SiSpringboot,
+  'node.js': SiNodedotjs,
   mongodb: SiMongodb,
+  mysql: SiMysql,
   sqlite: SiSqlite,
   fastapi: SiFastapi,
   pyside6: SiQt,
@@ -46,6 +51,8 @@ const technologyIcons: Record<string, IconType> = {
   sql: FiDatabase,
   dbms: FiDatabase,
   dsa: FiGitBranch,
+  'jwt / rbac': FiLock,
+  'ccna networking': SiCisco,
   'system design': FiCpu,
   'python/fastapi': SiFastapi,
 };
